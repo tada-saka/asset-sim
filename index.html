@@ -1,0 +1,4654 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="資産シミュレーター" />
+  <link rel="manifest" href="manifest.json" />
+  <title>総資産・配当見込み・100歳ライフプランシミュレーター</title>
+  <style>
+:root {
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-light: #64748b;
+  --border-color: #e2e8f0;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --accent: #0284c7;
+  --up-color: #16a34a;
+  --down-color: #dc2626;
+  --opt-color: #16a34a;
+  --std-color: #2563eb;
+  --spess-color: #d97706;
+  --pess-color: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.5;
+  padding-bottom: 40px;
+}
+
+.app-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #ffffff;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.subtitle {
+  font-size: 12.5px;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  background: #0284c7;
+  color: #ffffff;
+}
+.btn-secondary:hover {
+  background: #0369a1;
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.main-container .btn-outline {
+  background: #ffffff;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.main-container .btn-outline:hover {
+  background: #f1f5f9;
+}
+
+.status-toast {
+  margin: 12px 24px 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #ecfdf5;
+  border: 1px solid #34d399;
+  color: #065f46;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.hidden {
+  display: none !important;
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  padding: 16px 24px 8px;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.kpi-highlight {
+  border-left: 5px solid #2563eb;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.kpi-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.kpi-value {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 4px 0;
+  color: var(--text-main);
+}
+
+.kpi-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.kpi-sub-small {
+  font-size: 11.5px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+.kpi-scenario-mini {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+.badge-opt { background: var(--opt-color); }
+.badge-std { background: var(--std-color); }
+.badge-spess { background: var(--spess-color); }
+.badge-pess { background: var(--pess-color); }
+
+/* Tabs */
+.tab-nav {
+  display: flex;
+  gap: 6px;
+  padding: 8px 24px 0;
+  border-bottom: 2px solid var(--border-color);
+  background: #e2e8f0;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  padding: 11px 18px;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  white-space: nowrap;
+}
+
+.tab-btn.active {
+  background: var(--bg-page);
+  color: var(--primary);
+  border-bottom: 3px solid var(--primary);
+}
+
+.main-container {
+  padding: 18px 24px;
+}
+
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+}
+
+.grid-2col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  gap: 16px;
+}
+
+.grid-3col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.card h2 {
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.card h3 {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #1e293b;
+}
+
+.tag {
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tag-accent {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.right-align { text-align: right; }
+
+.portfolio-visual-wrap {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.chart-donut-box {
+  flex: 0 0 260px;
+  display: flex;
+  justify-content: center;
+}
+
+.portfolio-table-box {
+  flex: 1 1 300px;
+}
+
+/* Tables */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+}
+
+.data-table th {
+  background: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.data-table tfoot td {
+  background: #f8fafc;
+  font-weight: 800;
+  border-top: 2px solid #cbd5e1;
+}
+
+.compact-table th,
+.compact-table td {
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.up { color: var(--up-color); font-weight: 600; }
+.down { color: var(--down-color); font-weight: 600; }
+
+.inline-input {
+  width: 88px;
+  padding: 4px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  text-align: right;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nisa-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.nisa-new { background: #dcfce7; color: #166534; }
+.nisa-old { background: #fef3c7; color: #92400e; }
+.nisa-tax { background: #f1f5f9; color: #475569; }
+
+/* Bond Advisor */
+.advisor-intro {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.slider-group {
+  background: var(--bg-subtle);
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 12px;
+}
+
+.slider-group input[type="range"] {
+  width: 100%;
+  margin: 8px 0 4px;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-light);
+}
+
+.highlight-text {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.bond-rate-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bond-rate-inputs label {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.bond-rate-inputs input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.bond-summary-Result {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.advisor-recommendation {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.advisor-recommendation h4 {
+  color: #92400e;
+  margin-bottom: 6px;
+}
+
+.advisor-recommendation ul {
+  padding-left: 18px;
+}
+
+.advisor-recommendation li {
+  margin-bottom: 4px;
+}
+
+/* Forms & Plan Boxes */
+.plan-box {
+  background: var(--bg-subtle);
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.help-note {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 8px;
+}
+
+.form-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.form-row input {
+  width: 130px;
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  text-align: right;
+  font-size: 13px;
+}
+
+.fund-nav-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+  background: var(--bg-subtle);
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.deductions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.deduction-item {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 6px 10px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.deduction-item input {
+  width: 80px;
+  text-align: right;
+  padding: 2px 4px;
+}
+
+/* Dividend cards */
+.div-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.div-stat-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.div-stat-box .lbl {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.div-stat-box .val {
+  font-size: 19px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.old-nisa-alert-box {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+/* Simulation Params */
+.scenario-params-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.scenario-box {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+}
+
+.scenario-box h4 {
+  font-size: 13.5px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sim-chart-container {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+/* Drop zone */
+.drop-zone {
+  border: 2px dashed #94a3b8;
+  border-radius: 12px;
+  padding: 28px;
+  text-align: center;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.drop-zone.dragover {
+  border-color: var(--primary);
+  background: #eff6ff;
+}
+
+.drop-zone-icon {
+  font-size: 36px;
+  margin-bottom: 6px;
+}
+
+.hidden-file-input {
+  display: none;
+}
+
+.import-log {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.paste-box label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.paste-box textarea {
+  width: 100%;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.search-input, .select-input {
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-card {
+  background: #ffffff;
+  border-radius: 14px;
+  max-width: 640px;
+  width: 100%;
+  padding: 20px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.lan-url-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 2px solid #2563eb;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.lan-url-box code {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1d4ed8;
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .app-header {
+    padding: 12px 14px;
+  }
+  .app-header h1 {
+    font-size: 16px;
+  }
+  .kpi-grid {
+    padding: 12px 12px 6px;
+    grid-template-columns: 1fr;
+  }
+  .kpi-value {
+    font-size: 22px;
+  }
+  .tab-nav {
+    padding: 6px 10px 0;
+  }
+  .tab-btn {
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+  .main-container {
+    padding: 12px;
+  }
+  .grid-2col, .grid-3col {
+    grid-template-columns: 1fr;
+  }
+  .card {
+    padding: 14px;
+  }
+  .bond-rate-inputs {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo-badge">¥</div>
+      <div>
+        <h1>総資産・配当見込み・100歳資産シミュレーター</h1>
+        <p class="subtitle">
+          基準日: <span id="asOfDateLabel">2026-11-17</span> ｜ 現在年齢: <span id="currentAgeLabel">51</span>歳
+          ｜ 最終株価取得: <span id="lastFetchLabel">初期データ（未取得）</span>
+          ｜ <strong>※株価は東証終値のみ参照（夜間PTS価格は除外）</strong>
+        </p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnFetchPrices" class="btn btn-primary" title="Yahoo!ファイナンス等から最新の株価・投信基準価額・BTC価格を取得して前日比を更新します">
+        🌐 最新株価・前日比を取得
+      </button>
+      <button id="btnOpenImportModal" class="btn btn-secondary" title="日々更新するJSON・テキストファイルを選択して取り込みます">
+        📂 ファイル選択取込
+      </button>
+      <button id="btnOpenMobileModal" class="btn btn-outline" title="iPhone・iPad・別端末から使う方法を表示します">
+        📱 iPhone・他端末で使う
+      </button>
+      <button id="btnSaveSnapshot" class="btn btn-outline" title="現在の設定と総資産スナップショットを保存します">
+        💾 保存・記録
+      </button>
+    </div>
+  </header>
+
+  <!-- iPhone / Other Device Modal -->
+  <div id="mobileAccessModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2>📱 iPhone・iPad・他の端末から使う方法（2通り対応）</h2>
+        <button id="btnCloseMobileModal" class="btn btn-outline" style="color:#0f172a;border-color:#cbd5e1;">✕ 閉じる</button>
+      </div>
+      <div class="mobile-guide-body">
+        <div class="plan-box" style="border:2px solid #2563eb;background:#eff6ff;">
+          <h3>🌟 おすすめ：iPhoneのSafari・Chromeでそのまま開ける専用Webリンク（HTTPS）</h3>
+          <p class="help-note">
+            iPhoneはセキュリティ仕様上、ダウンロードした <code>.html</code> ファイルをSafariやChromeで直接開くことができません。<br/>
+            その代わり、下の <strong>専用HTTPSリンク（またはQRコード）</strong> をiPhoneのカメラ・Safariで開くと、Wi-Fiや4G/5Gを問わず一発でSafari上で起動し、<strong>最新株価の取得もファイル取込もすべて動作</strong>します！
+          </p>
+          <div class="lan-url-box">
+            <code id="publicHttpsUrlText">取得中...</code>
+            <button id="btnCopyHttpsUrl" class="btn btn-primary">URLをコピー</button>
+          </div>
+          <div id="qrCodeBox" style="text-align:center;margin-top:12px;"></div>
+          <p class="help-note mt-8">
+            💡 <strong>PC電源オフでもiPhone単体で使う手順（PWAアプリ化）</strong>：<br/>
+            1. iPhoneのSafariで上記 <code>https://...</code> のURLを開きます。<br/>
+            2. 画面下の「共有（↑）」→ <strong>「ホーム画面に追加」</strong> をタップします。<br/>
+            3. これだけでiPhone本体にアプリと全データがキャッシュ保存され、<strong>次回以降はPCの電源がオフでも・外出先でも、ホーム画面のアイコンから単体起動＆最新株価取得</strong>ができます！
+          </p>
+        </div>
+
+        <div class="plan-box mt-16">
+          <h3>自宅Wi-Fi（ローカルIP）からアクセスする場合</h3>
+          <div class="lan-url-box">
+            <code id="lanUrlText">http://192.168.11.63:8080</code>
+            <button id="btnCopyLanUrl" class="btn btn-secondary">URLをコピー</button>
+          </div>
+        </div>
+
+        <div class="plan-box mt-16" style="border:2px solid #059669;background:#ecfdf5;">
+          <h3>🚀 iPhone単独・PC電源オフ時の確実な株価更新（Google Apps Script 連携）</h3>
+          <p class="help-note">
+            Google Apps Script（完全無料・クレカ不要）のウェブアプリURLを設定しておくと、PCの電源が切れている時でも iPhone 単独で<strong>全37銘柄＋投信5本＋BTCを数秒で確実にリアルタイム更新</strong>できます。<br/>
+            一度ここで保存すると、下の <code>iphone_standalone.html</code> やiPhoneのブラウザにも自動で記憶されます。
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <input type="url" id="inputGasProxyUrl" placeholder="https://script.google.com/macros/s/...../exec" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" />
+            <button id="btnSaveGasProxyUrl" class="btn btn-primary" style="background:#059669;border-color:#059669;">保存して反映</button>
+          </div>
+          <div id="gasProxyStatus" class="help-note mt-8" style="color:#065f46;font-weight:600;"></div>
+        </div>
+
+        <div class="plan-box mt-16">
+          <h3>方法②：外出先・PC電源オフでも使える「iPhone単体動作ファイル」を保存</h3>
+          <p class="help-note">
+            PCを起動していない時や外出先（4G/5G回線）でもiPhone単体で使えるよう、現在の全データ・計算ロジックを1ファイルにまとめた <code>iphone_standalone.html</code> を出力します。<br/>
+            下のボタンを押すと、PCの<strong>「ダウンロード」フォルダ</strong>と<strong>「デスクトップ」</strong>に直接保存され、エクスプローラーが開きます（そのままiCloud Driveやメール・AirDrop等でiPhoneへ送れます）。<br/>
+            また、自宅Wi-Fi内のiPhoneから直接 <code>http://192.168.11.63:8080/iphone_standalone.html</code> にアクセスしてiPhoneへ直接保存することも可能です。
+          </p>
+          <button id="btnDownloadStandaloneHtml" class="btn btn-primary mt-8">
+            📲 PCの「ダウンロード」＆「デスクトップ」に iphone_standalone.html を保存する
+          </button>
+          <div id="standaloneSavedNotice" class="import-log hidden mt-8"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="statusToast" class="status-toast hidden"></div>
+
+  <!-- Top KPI Summary Cards -->
+  <section class="kpi-grid">
+    <div class="kpi-card kpi-highlight">
+      <div class="kpi-title">総資産（クレカ精算前金額 控除後）</div>
+      <div class="kpi-value" id="kpiTotalNet">---</div>
+      <div class="kpi-sub">
+        <span>市場前日比: <strong id="kpiMarketDiff">---</strong></span>
+        <span class="divider">|</span>
+        <span>精算前控除: <strong id="kpiUnsettledTotal">-350,000円</strong></span>
+      </div>
+      <div class="kpi-sub-small" id="kpiPrevSnapshotDiff">控除前総資産: ---</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">年間配当・分配金・国債利子（税引後見込み）</div>
+      <div class="kpi-value" id="kpiAnnualDivAfterTax">---</div>
+      <div class="kpi-sub">
+        <span>月平均手取り: <strong id="kpiMonthlyDivAfterTax">---</strong></span>
+        <span class="divider">|</span>
+        <span>税引前: <span id="kpiAnnualDivPreTax">---</span></span>
+      </div>
+      <div class="kpi-sub-small" id="kpiLivingCoverRate">生活費(月20万)カバー率: ---</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">オルカン合計（eMAXIS Slim + 楽天プラスiDeCo）</div>
+      <div class="kpi-value" id="kpiOrkanTotal">---</div>
+      <div class="kpi-sub">
+        <span>保有口数計: <strong id="kpiOrkanUnits">3,896,289口</strong></span>
+        <span class="divider">|</span>
+        <span>前日比: <strong id="kpiOrkanDiff">---</strong></span>
+      </div>
+      <div class="kpi-sub-small">※オルカンは分配金再投資（売却まで課税繰延）</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-title">100歳時点（2075年）推計資産残高</div>
+      <div class="kpi-scenario-mini" id="kpiScenarioMini">
+        <div><span class="badge badge-opt">楽観</span> <strong id="miniOpt">---</strong></div>
+        <div><span class="badge badge-std">標準</span> <strong id="miniStd">---</strong></div>
+        <div><span class="badge badge-spess">やや悲観</span> <strong id="miniSpess">---</strong></div>
+        <div><span class="badge badge-pess">悲観</span> <strong id="miniPess">---</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="tab-dashboard">📊 1. 総資産ダッシュボード＆国債・買増計画</button>
+    <button class="tab-btn" data-tab="tab-holdings">💼 2. 保有資産・株価一覧（個別株34・投信・国債）</button>
+    <button class="tab-btn" data-tab="tab-dividends">💰 3. 配当・分配金の見込み（NISA優先・税引後）</button>
+    <button class="tab-btn" data-tab="tab-simulation">📈 4. 100歳までの資産シミュレーション（4シナリオ）</button>
+    <button class="tab-btn" data-tab="tab-files">📂 5. 日次ファイル選択取込・データ管理</button>
+  </nav>
+
+  <main class="main-container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <!-- Daily Total Asset History Chart -->
+      <div class="card mb-16" style="margin-bottom:16px;">
+        <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+          <div>
+            <h2>📈 総資産の日次推移グラフ（各日の最終更新額を自動記録）</h2>
+            <p class="help-note" style="margin:2px 0 0;">株価取得や資産の編集を行うたび、その日の最終更新額として自動で上書き記録されます（1日1点）。</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" id="historyRangeBtns">
+            <button type="button" class="btn btn-outline history-range-btn" data-range="30" style="padding:4px 10px;font-size:12px;color:#334155;border-color:#cbd5e1;">30日</button>
+            <button type="button" class="btn btn-outline history-range-btn" data-range="90" style="padding:4px 10px;font-size:12px;color:#334155;border-color:#cbd5e1;">90日</button>
+            <button type="button" class="btn btn-outline history-range-btn" data-range="365" style="padding:4px 10px;font-size:12px;color:#334155;border-color:#cbd5e1;">1年</button>
+            <button type="button" class="btn btn-primary history-range-btn active" data-range="all" style="padding:4px 10px;font-size:12px;">全期間</button>
+          </div>
+        </div>
+        <div id="assetHistoryStats" style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px;font-size:13px;color:#334155;background:#f8fafc;padding:8px 12px;border-radius:8px;border:1px solid #e2e8f0;">
+          <span>記録日数: <strong id="histStatDays">0日</strong></span>
+          <span>期間増減: <strong id="histStatChange">---</strong></span>
+          <span>期間最高: <strong id="histStatMax">---</strong></span>
+          <span>期間最安: <strong id="histStatMin">---</strong></span>
+          <span style="margin-left:auto;color:#64748b;font-size:12px;" id="histStatNote"></span>
+        </div>
+        <div style="position:relative;width:100%;height:260px;">
+          <canvas id="assetHistoryChartCanvas" style="width:100%;height:100%;display:block;cursor:crosshair;"></canvas>
+          <div id="assetHistoryTooltip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,23,42,0.92);color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.5;box-shadow:0 4px 12px rgba(0,0,0,0.2);z-index:20;white-space:nowrap;"></div>
+        </div>
+        <details style="margin-top:10px;">
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#2563eb;user-select:none;">📋 日次記録一覧を表示・確認する</summary>
+          <div style="max-height:240px;overflow-y:auto;margin-top:8px;">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>日付</th>
+                  <th>最終更新時刻</th>
+                  <th class="num">総資産（控除後）</th>
+                  <th class="num">前回記録比</th>
+                </tr>
+              </thead>
+              <tbody id="assetHistoryTableBody"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header">
+            <h2>資産クラス別ポートフォリオ内訳（前日比較付き）</h2>
+            <span class="tag">リアルタイム集計</span>
+          </div>
+          <div class="portfolio-visual-wrap">
+            <div class="chart-donut-box">
+              <canvas id="portfolioDonutCanvas" width="260" height="260"></canvas>
+            </div>
+            <div class="portfolio-table-box">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>資産区分</th>
+                    <th class="num">評価額（円）</th>
+                    <th class="num">前日比</th>
+                    <th class="num">構成比</th>
+                  </tr>
+                </thead>
+                <tbody id="assetClassSummaryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>個人向け国債（10年変動・5年固定）毎月50万・計600万買増相談</h2>
+            <span class="tag tag-accent">現在 200万円 / 残り 400万円</span>
+          </div>
+          <div class="bond-advisor-box">
+            <p class="advisor-intro">
+              現在、個人向け国債を<strong>200万円</strong>（変動10年: 100万 / 固定5年: 100万）保有中です。<br/>
+              目標の<strong>合計600万円</strong>まで、現金（1,653万円）から<strong>毎月50万円×8ヶ月（計400万円）</strong>を買い増す計画について、10年変動と5年固定の割合をここで調整・比較できます。
+            </p>
+            <div class="slider-group">
+              <label for="jgbRatioSlider">
+                <strong>今後の買い増し400万円の配分比率：</strong>
+                <span id="jgbRatioText" class="highlight-text">変動10年: 75%（300万円） / 固定5年: 25%（100万円）</span>
+              </label>
+              <input type="range" id="jgbRatioSlider" min="0" max="100" step="10" value="75" />
+              <div class="slider-labels">
+                <span>固定5年 100%</span>
+                <span>50% : 50%</span>
+                <span>変動10年 100%（推奨: 70〜80%）</span>
+              </div>
+            </div>
+
+            <div class="bond-rate-inputs">
+              <div>
+                <label>変動10年 想定利率(税引前 %)</label>
+                <input type="number" id="inputJgbRate10y" step="0.05" value="0.75" />
+              </div>
+              <div>
+                <label>固定5年 想定利率(税引前 %)</label>
+                <input type="number" id="inputJgbRate5y" step="0.05" value="0.65" />
+              </div>
+              <div>
+                <label>毎月買増額(円)</label>
+                <input type="number" id="inputJgbMonthly" step="100000" value="500000" />
+              </div>
+            </div>
+
+            <div class="bond-summary-Result" id="bondAdvisorSummary"></div>
+
+            <div class="advisor-recommendation">
+              <h4>💡 51歳・2027年5月セミリタイアに向けた配分アドバイス</h4>
+              <ul>
+                <li><strong>推奨バランス：変動10年「75%（月37.5万 or 4ヶ月中3回）」：固定5年「25%（4ヶ月中1回）」</strong>（完了時：変動10年 400万円 / 固定5年 200万円）</li>
+                <li><strong>理由①（インフレ・金利上昇耐性）</strong>：100歳までの長期シミュレーションでは「インフレ（物価上昇）」が最大のリスクです。<strong>変動10年</strong>は半年ごとに適用利率が見直されるため、物価・金利上昇局面で受取利子が自動的に増え、生活費上昇をカバーできます。</li>
+                <li><strong>理由②（5年固定を混ぜるメリット）</strong>：今後景気減速で日銀の利上げが止まった場合、<strong>固定5年</strong>は発行時の利率を5年間ロックでき、5年後にちょうど56歳（年金受給60歳の手前のキャッシュ需要期）で満期償還を迎えます。</li>
+                <li><strong>理由③（流動性）</strong>：どちらも発行から<strong>1年経過後は元本割れなしで中途換金可能</strong>（直前2回分の利子相当額のみ差引）なため、無職期間中の「利子を生む安全キャッシュ」として機能します。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2026 Year-End Scheduled Cash Transfers & Life Plan Overview -->
+      <div class="card mt-16">
+        <div class="card-header">
+          <h2>2026年12月末までの現金からの投資予定 ＆ ライフプラン前提条件の確認・調整</h2>
+          <span class="tag">シミュレーション連動</span>
+        </div>
+        <div class="grid-3col">
+          <div class="plan-box">
+            <h3>① 2026年末までの現金からの買い増し設定</h3>
+            <p class="help-note">※最新JSON（11/17時点）にて<strong>全国保証（100株）</strong>・<strong>ノリタケ（100株）</strong>はすでに100株到達済みです。</p>
+            <div class="form-row">
+              <label>オルカン分割投資（年内残り現金振替分 円）</label>
+              <input type="number" id="schedOrkanRemaining" step="100000" value="500000" />
+            </div>
+            <div class="form-row">
+              <label>サクッと純金（年内残り現金振替分 円）</label>
+              <input type="number" id="schedGoldRemaining" step="10000" value="20000" />
+            </div>
+            <div class="form-row">
+              <label>個別株（全国保証・ノリタケ等）年内追加現金支出（円）</label>
+              <input type="number" id="schedStockRemaining" step="10000" value="0" />
+            </div>
+          </div>
+
+          <div class="plan-box">
+            <h3>② 収入・年金・退職スケジュール</h3>
+            <div class="form-row">
+              <label>現在年齢（2026年時点）</label>
+              <input type="number" id="profCurrentAge" value="51" />
+            </div>
+            <div class="form-row">
+              <label>2027年4月末までフルバイト手取り（月額 円）</label>
+              <input type="number" id="profJobMonthly" step="10000" value="170000" />
+            </div>
+            <div class="form-row">
+              <label>60歳からの年金受給予定額（月額 円）</label>
+              <input type="number" id="profPensionMonthly" step="5000" value="90000" />
+            </div>
+          </div>
+
+          <div class="plan-box">
+            <h3>③ 生活費・保有現金（ベース設定）</h3>
+            <div class="form-row">
+              <label>現在の保有現金（円）※国債とは別枠</label>
+              <input type="number" id="profCashJpy" step="10000" value="16530000" />
+            </div>
+            <div class="form-row">
+              <label>69歳までの生活費（月額 円）</label>
+              <input type="number" id="profLivingUntil69" step="10000" value="200000" />
+            </div>
+            <div class="form-row">
+              <label>70歳からの生活費（2026年価値・年額 円）</label>
+              <input type="number" id="profLivingFrom70Annual" step="100000" value="1800000" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HOLDINGS & MARKET PRICES -->
+    <section id="tab-holdings" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>国内個別株・ETF 保有一覧（全34銘柄）</h2>
+            <p class="help-note">※NISAと特定口座の内訳は優先ファイルを適用済みです（新NISA 11銘柄 / 旧NISA 4銘柄 / 残り特定口座）。表内の数値は直接変更できます。</p>
+          </div>
+          <div class="header-inline-controls">
+            <input type="text" id="stockSearchInput" placeholder="銘柄名・コードで絞り込み..." class="search-input" />
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>コード</th>
+                <th>銘柄名</th>
+                <th>優先口座内訳（新NISA/旧NISA/特定）</th>
+                <th class="num">保有株数</th>
+                <th class="num">取得単価</th>
+                <th class="num">現在株価</th>
+                <th class="num">前日比</th>
+                <th class="num">評価額（円）</th>
+                <th class="num">評価損益</th>
+                <th class="num">1株配当</th>
+                <th class="num">税引後配当/年</th>
+                <th class="num">利回り(税引前)</th>
+              </tr>
+            </thead>
+            <tbody id="stocksTableBody"></tbody>
+            <tfoot id="stocksTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2col mt-16">
+        <div class="card">
+          <div class="card-header">
+            <h2>オルカン保有口数（証券会社・口座別）＆ 基準価額</h2>
+            <span class="tag">2026年11月17日現在</span>
+          </div>
+          <div class="fund-nav-bar" id="orkanNavEditors"></div>
+          <div class="table-scroll">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>証券会社</th>
+                  <th>口座区分</th>
+                  <th>対象ファンド</th>
+                  <th class="num">保有口数</th>
+                  <th class="num">評価額（円）</th>
+                  <th class="num">前日比</th>
+                </tr>
+              </thead>
+              <tbody id="orkanTableBody"></tbody>
+              <tfoot id="orkanTableFoot"></tfoot>
+            </table>
+          </div>
+          <h3 class="mt-16">クレジット決済 決算前金額（総資産からマイナス控除）</h3>
+          <div class="deductions-grid" id="deductionsGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>その他投資信託（楽天SCHD・純金・SBI日本高配当）・個人向け国債・BTC</h2>
+          </div>
+          <h3>投資信託（オルカン以外）</h3>
+          <div class="table-scroll">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>ファンド名（証券会社）</th>
+                  <th class="num">保有口数</th>
+                  <th class="num">基準価額(1万口)</th>
+                  <th class="num">分配利回り(%)</th>
+                  <th class="num">評価額（円）</th>
+                  <th class="num">前日比</th>
+                </tr>
+              </thead>
+              <tbody id="otherFundsTableBody"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-16">個人向け国債（現金とは別保有・現在計200万円）</h3>
+          <div class="table-scroll">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>種別</th>
+                  <th>発注日</th>
+                  <th class="num">保有額面（円）</th>
+                  <th class="num">適用利率(税引前%)</th>
+                  <th class="num">年間利子(税引後)</th>
+                </tr>
+              </thead>
+              <tbody id="jgbTableBody"></tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-16">ビットコイン（暗号資産）</h3>
+          <div class="crypto-box" id="cryptoEditorBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DIVIDENDS & DISTRIBUTIONS -->
+    <section id="tab-dividends" class="tab-panel">
+      <div class="grid-2col">
+        <div class="card">
+          <div class="card-header">
+            <h2>配当・分配金・国債利子 見込みサマリー（オルカン以外すべて現金受取）</h2>
+            <span class="tag tag-accent">生活費充当キャッシュフロー</span>
+          </div>
+          <div id="dividendSummaryCards" class="div-summary-grid"></div>
+          <div class="chart-bar-box mt-16">
+            <h3>口座区分別・資産別の年間受取見込み（税引前 vs 税引後）</h3>
+            <canvas id="dividendBreakdownCanvas" width="560" height="240"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>旧NISA 非課税期間満了（5年間）に伴う税金影響と対策</h2>
+            <span class="tag">2022年・2023年取得分</span>
+          </div>
+          <div class="old-nisa-alert-box" id="oldNisaScheduleBox"></div>
+          <h3 class="mt-16">年代別の生活費 vs 不労所得（配当＋年金）収支見込み</h3>
+          <div id="cashflowStageComparison"></div>
+        </div>
+      </div>
+
+      <!-- Monthly Dividend Rolling 12-Month Calendar Bar Chart -->
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2>📅 今後1年間の月別 配当・利子受取予定（ローリング12か月カレンダー）</h2>
+            <p class="help-note">
+              ※現在の月（<span id="monthlyDivCurrentStart">2026年11月</span>）を起点に、向こう1年間の受取見込みを自動計算しています。月が替わると自動的に向こう1年分へスライド更新されます。
+            </p>
+          </div>
+          <span class="tag tag-accent">月替わり自動更新</span>
+        </div>
+        <div class="chart-box" style="padding:16px 12px;background:#ffffff;border-radius:8px;border:1px solid #e2e8f0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="font-size:13px;color:#64748b;font-weight:600;">
+              年間手取り見込み合計: <strong id="monthlyDiv12mTotal" style="color:#0f172a;font-size:16px;">---</strong>
+              （月平均: <span id="monthlyDiv12mAvg" style="color:#2563eb;font-weight:700;">---</span>）
+            </div>
+            <div style="display:flex;gap:12px;font-size:12px;color:#64748b;">
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#2563eb;border-radius:2px;display:inline-block;"></span>国内株</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#8b5cf6;border-radius:2px;display:inline-block;"></span>投信分配金</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#0ea5e9;border-radius:2px;display:inline-block;"></span>国債利子</span>
+            </div>
+          </div>
+          <div style="position:relative;width:100%;overflow-x:auto;">
+            <canvas id="monthlyDividendsCanvas" width="920" height="260" style="display:block;width:100%;min-width:680px;height:auto;"></canvas>
+          </div>
+        </div>
+        <div class="table-scroll mt-16">
+          <table class="data-table compact-table">
+            <thead>
+              <tr style="background:#f8fafc;">
+                <th>受取年月</th>
+                <th class="num">税引後受取額</th>
+                <th class="num">株(非課税)</th>
+                <th class="num">株(課税)</th>
+                <th class="num">投信分配</th>
+                <th class="num">国債利子</th>
+                <th>主な受取銘柄・ファンド</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyDividendsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2>銘柄別・投信別 配当・分配金シミュレーション一覧（優先NISA内訳反映）</h2>
+            <p class="help-note">※表内の1株配当は「国内株・ETF」タブで直接編集も可能です（JTの最新発表204円など）。</p>
+          </div>
+          <div class="header-inline-controls">
+            <button id="btnFetchDividends" class="btn btn-secondary" style="font-size:12px;padding:6px 12px;">
+              📥 各社の最新配当予想（会社予想）を取り込む
+            </button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>区分 / コード</th>
+                <th>銘柄・ファンド名</th>
+                <th class="num">新NISA株数(非課税)</th>
+                <th class="num">旧NISA株数(取得年)</th>
+                <th class="num">特定口座株数(課税)</th>
+                <th class="num">1株配当 / 利回り</th>
+                <th class="num">税引前 年間配当</th>
+                <th class="num">税金(20.315%)</th>
+                <th class="num">税引後 手取り配当/年</th>
+                <th class="num">月平均換算</th>
+              </tr>
+            </thead>
+            <tbody id="dividendDetailBody"></tbody>
+            <tfoot id="dividendDetailFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 100-YEAR ASSET SIMULATION -->
+    <section id="tab-simulation" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>51歳〜100歳までの総資産推移シミュレーション（悲観・やや悲観・標準・楽観）</h2>
+            <p class="help-note" id="simConditionsHelpNote">
+              2027年4月末までのバイト手取り、現金からの投資振替（オルカン・純金・個人向け国債）、年金受給、70歳からの生活費変更、旧NISA課税転換をすべて織り込んでいます。
+            </p>
+          </div>
+          <div class="header-inline-controls">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkInflationAdjust70" checked />
+              生活費・年金を各シナリオのインフレ率に連動させる
+            </label>
+          </div>
+        </div>
+
+        <!-- Scenario Assumption Editors -->
+        <div class="scenario-params-grid" id="scenarioParamsGrid"></div>
+
+        <!-- Multi-line Chart -->
+        <div class="sim-chart-container mt-16">
+          <canvas id="simulationChartCanvas" width="1050" height="380"></canvas>
+        </div>
+
+        <!-- Scenario Milestone Summary Table -->
+        <div class="table-scroll mt-16">
+          <table class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>シナリオ</th>
+                <th class="num">51歳(現在)</th>
+                <th class="num">55歳(無職4年目)</th>
+                <th class="num" id="thMilestone60">60歳(年金開始)</th>
+                <th class="num" id="thMilestone70">70歳(生活費変更)</th>
+                <th class="num">80歳</th>
+                <th class="num">90歳</th>
+                <th class="num">100歳(2075年)</th>
+                <th>資産寿命・判定</th>
+              </tr>
+            </thead>
+            <tbody id="simMilestoneBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed Year-by-Year Table -->
+      <div class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2>年齢別・年次詳細キャッシュフロー＆資産内訳推移表（51歳〜100歳）</h2>
+          </div>
+          <div class="header-inline-controls">
+            <label>詳細表示シナリオ：</label>
+            <select id="selectDetailScenario" class="select-input">
+              <option value="standard" selected>標準シナリオ</option>
+              <option value="slightly_pessimistic">やや悲観シナリオ</option>
+              <option value="pessimistic">悲観シナリオ</option>
+              <option value="optimistic">楽観シナリオ</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>年齢 (西暦)</th>
+                <th>ライフイベント</th>
+                <th class="num">労働・年金収入</th>
+                <th class="num">配当・利子(税引後)</th>
+                <th class="num">年間生活費</th>
+                <th class="num">年間収支(取崩前)</th>
+                <th class="num">現金残高</th>
+                <th class="num">個人国債残高</th>
+                <th class="num">オルカン・投信・株・BTC</th>
+                <th class="num">年末総資産（全4シナリオ比較）</th>
+              </tr>
+            </thead>
+            <tbody id="simYearlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: FILE IMPORT & DAILY UPDATE -->
+    <section id="tab-files" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>📂 日次更新ファイルの選択・一括取り込み</h2>
+            <p class="help-note">
+              日々更新されるファイル（<code>holding-assets-live</code>形式のJSON、オルカン保有口数テキスト、NISA内訳テキスト、保有現金・投信・国債テキスト）を複数まとめて選択またはドラッグ＆ドロップすると、自動で種類を判別して最新状態に更新します。
+            </p>
+          </div>
+          <div class="header-inline-controls">
+            <button id="btnLoadSampleFiles" class="btn btn-secondary">📄 同梱の最新ファイル(11/17)を再読込</button>
+            <button id="btnExportJsonFile" class="btn btn-outline">⬇️ 保有株JSONを書き出し</button>
+            <button id="btnExportFullState" class="btn btn-outline">⬇️ 全設定バックアップ保存</button>
+          </div>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <div class="drop-zone-icon">📥</div>
+          <h3>ここにファイルをドラッグ＆ドロップ、またはタップしてファイルを選択</h3>
+          <p>対応形式: <code>.json</code>, <code>.txt</code>, <code>.md</code>, <code>.csv</code>（複数ファイル同時選択可）</p>
+          <p class="help-note mt-8">📱 iPhoneで複数同時に選ぶ場合：ファイル画面右上の「…」→「選択」で複数チェックして「開く」を押してください（1つずつ順番に取り込んでも前の内容は消えずに合算されます）</p>
+          <input type="file" id="fileInputPicker" multiple accept=".json,.txt,.md,.csv,text/plain,application/json" class="hidden-file-input" />
+          <button id="btnTriggerFilePicker" class="btn btn-primary mt-8">ファイルを選択する</button>
+        </div>
+
+        <div id="importResultLog" class="import-log hidden"></div>
+
+        <h3 class="mt-16">テキスト直接貼り付け・編集による取り込み（4種類の情報源ファイル）</h3>
+        <p class="help-note">ファイルを選択する代わりに、下のボックスに日々の更新テキストやJSONを直接貼り付けて「テキスト内容を反映」を押すことでも即座に更新できます。</p>
+        <div class="grid-2col mt-8">
+          <div class="paste-box">
+            <label>① 個別株保有JSON（<code>holding-assets-live</code>）</label>
+            <textarea id="pasteHoldingsJson" rows="8" placeholder="JSONを貼り付け..."></textarea>
+          </div>
+          <div class="paste-box">
+            <label>② オルカン保有数 ＆ 決算前金額テキスト</label>
+            <textarea id="pasteOrkanText" rows="8" placeholder="オルカン保有数テキストを貼り付け..."></textarea>
+          </div>
+          <div class="paste-box">
+            <label>③ NISA（旧NISA取得年・株数 / 新NISA株数）優先内訳テキスト</label>
+            <textarea id="pasteNisaText" rows="8" placeholder="NISA内訳テキストを貼り付け..."></textarea>
+          </div>
+          <div class="paste-box">
+            <label>④ プロフィール・保有現金・楽天SCHD・ゴールド・国債・BTCテキスト</label>
+            <textarea id="pasteProfileText" rows="8" placeholder="保有現金・投信・国債テキストを貼り付け..."></textarea>
+          </div>
+        </div>
+        <div class="mt-16 right-align">
+          <button id="btnApplyPastedTexts" class="btn btn-primary">✅ 上記テキスト・JSONの変更を一括反映する</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+window.__EMBEDDED_STATE__ = {"as_of_date": "2026-11-17", "last_price_fetch": "初回データ未読込（「ファイル選択取込」で読み込んでください）", "profile": {"current_age": 51, "base_year": 2026, "base_month": 11, "job_monthly_takehome": 170000, "job_end_year": 2027, "job_end_month": 4, "pension_start_age": 60, "pension_monthly": 90000, "living_expense_monthly_until_69": 200000, "living_expense_annual_from_70_real": 2000000, "reinvest_non_orkan_dividends": false, "living_reduce_age": 70}, "cash_jpy": 0, "unsettled_deductions": {"SBI": 0, "楽天": 0, "PayPay": 0, "コネクト": 0, "auカブコム": 0, "松井": 0, "マネックス": 0, "楽天SCHD": 0}, "orkan_accounts": [{"id": "sbi_tax", "broker": "SBI証券", "account": "課税分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": false, "is_ideco": false}, {"id": "sbi_growth_nisa", "broker": "SBI証券", "account": "成長NISA分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": true, "is_ideco": false}, {"id": "sbi_tsumitate_nisa", "broker": "SBI証券", "account": "積立NISA分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": true, "is_ideco": false}, {"id": "rakuten_tax", "broker": "楽天証券", "account": "課税分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": false, "is_ideco": false}, {"id": "rakuten_ideco", "broker": "楽天証券", "account": "iDeCo分（楽天プラス）", "fund_key": "rakuten_plus_orkan", "units": 0, "tax_free": true, "is_ideco": true}, {"id": "paypay_tax", "broker": "PayPay証券", "account": "課税分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": false, "is_ideco": false}, {"id": "connect_tax", "broker": "コネクト証券", "account": "課税分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": false, "is_ideco": false}, {"id": "au_tax", "broker": "auカブコム証券", "account": "課税分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": false, "is_ideco": false}, {"id": "matsui_old_nisa", "broker": "松井証券", "account": "旧NISA分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": true, "is_ideco": false}, {"id": "matsui_tax", "broker": "松井証券", "account": "課税分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": false, "is_ideco": false}, {"id": "monex_tax", "broker": "マネックス証券", "account": "課税分", "fund_key": "emaxis_orkan", "units": 0, "tax_free": false, "is_ideco": false}], "other_funds": [{"id": "rakuten_schd", "broker": "楽天証券", "name": "楽天SCHD（楽天・シュワブ・高配当株式・ファンド）", "fund_key": "rakuten_schd", "units": 0, "account": "課税", "tax_free": false}, {"id": "matsui_gold", "broker": "松井証券", "name": "SBI・iシェアーズ・ゴールドファンド（為替ヘッジなし）", "fund_key": "sbi_gold", "units": 0, "account": "課税", "tax_free": false}, {"id": "sbi_jp_high_div", "broker": "SBI証券", "name": "SBI日本高配当株式（分配）年4回決算型投信", "fund_key": "sbi_jp_high_div", "units": 0, "account": "課税", "tax_free": false}], "fund_prices": {"emaxis_orkan": {"code": "0331418A", "name": "eMAXIS Slim 全世界株式（オール・カントリー）", "nav": 35662.0, "prev_nav": 35767.0, "dist_yield": 0, "as_of_date": "12/14"}, "rakuten_plus_orkan": {"code": "9I31123A", "name": "楽天・プラス・オールカントリー株式インデックス・ファンド", "nav": 18376.0, "prev_nav": 18428.0, "dist_yield": 0, "as_of_date": "12/14"}, "rakuten_schd": {"code": "9I312249", "name": "楽天・シュワブ・高配当株式・米国ファンド（四半期決算型）[楽天SCHD]", "nav": 13813.0, "prev_nav": 13963.0, "dist_yield": 3.45, "as_of_date": "12/14"}, "sbi_gold": {"code": "8931A236", "name": "SBI・iシェアーズ・ゴールドファンド（為替ヘッジなし）[サクッと純金]", "nav": 21472.0, "prev_nav": 21639.0, "dist_yield": 0, "as_of_date": "12/14"}, "sbi_jp_high_div": {"code": "8931123C", "name": "SBI・日本高配当株式（分配）ファンド（年4回決算型）", "nav": 16829.0, "prev_nav": 16690.0, "dist_yield": 3.8, "as_of_date": "12/14"}}, "jgb_lots": [], "jgb_plan": {"target_total": 6000000, "monthly_purchase": 500000, "ratio_10y_percent": 75, "assumed_rate_10y": 0.75, "assumed_rate_5y": 0.65}, "scheduled_investments_2026": {"orkan_remaining_from_cash": 500000, "gold_remaining_from_cash": 20000, "zenkoku_hosho_already_100": true, "noritake_already_100": true, "extra_stock_budget_from_cash": 0}, "crypto": {"btc_units": 0, "btc_price_jpy": 7579828, "btc_prev_price_jpy": 7680872}, "nisa_rules": {"old_nisa": {}, "new_nisa": {}}, "holdings": [], "gas_proxy_url": "https://script.google.com/macros/s/AKfycbxKXCt6iVDnAdrpEtwY7MppTmw5xR7VQcA0buby1AIClsrYukVfI_NUnXjBWKZKF6bK/exec", "market_date": "12/14", "unsettled_items": [], "orkan_lots": []};
+window.__EMBEDDED_HISTORY__ = [];
+
+const TAX_RATE = 0.20315;
+const AFTER_TAX_MULT = 1 - TAX_RATE;
+
+let appState = null;
+let appHistory = [];
+
+// Default 4-scenario parameters (editable in UI)
+let scenarioConfigs = {
+  optimistic: {
+    key: "optimistic",
+    label: "楽観",
+    badgeClass: "badge-opt",
+    color: "#16a34a",
+    orkanReturn: 7.0,
+    stockCapReturn: 3.0,
+    divGrowth: 2.0,
+    goldReturn: 4.5,
+    inflation: 1.0,
+    initialShock: 0.0
+  },
+  standard: {
+    key: "standard",
+    label: "標準",
+    badgeClass: "badge-std",
+    color: "#2563eb",
+    orkanReturn: 5.0,
+    stockCapReturn: 1.5,
+    divGrowth: 1.0,
+    goldReturn: 3.0,
+    inflation: 1.0,
+    initialShock: 0.0
+  },
+  slightly_pessimistic: {
+    key: "slightly_pessimistic",
+    label: "やや悲観",
+    badgeClass: "badge-spess",
+    color: "#d97706",
+    orkanReturn: 3.5,
+    stockCapReturn: 0.5,
+    divGrowth: 0.0,
+    goldReturn: 2.0,
+    inflation: 1.5,
+    initialShock: -5.0
+  },
+  pessimistic: {
+    key: "pessimistic",
+    label: "悲観",
+    badgeClass: "badge-pess",
+    color: "#dc2626",
+    orkanReturn: 2.0,
+    stockCapReturn: -0.5,
+    divGrowth: -1.0,
+    goldReturn: 1.0,
+    inflation: 2.0,
+    initialShock: -15.0
+  }
+};
+
+function fmtYen(n, showSign = false) {
+  if (n === null || n === undefined || isNaN(n)) return "---";
+  const r = Math.round(n);
+  const sign = showSign && r > 0 ? "+" : "";
+  return sign + r.toLocaleString("ja-JP") + "円";
+}
+
+function fmtMan(n, digits = 1) {
+  if (n === null || n === undefined || isNaN(n)) return "---";
+  const man = n / 10000;
+  return man.toLocaleString("ja-JP", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + "万円";
+}
+
+function fmtDiffHtml(diffYen, baseVal) {
+  const r = Math.round(diffYen);
+  const pct = baseVal && baseVal > 0 ? (diffYen / baseVal) * 100 : 0;
+  const cls = r > 0 ? "up" : r < 0 ? "down" : "";
+  const sign = r > 0 ? "+" : "";
+  const pctStr = baseVal ? ` (${sign}${pct.toFixed(2)}%)` : "";
+  return `<span class="${cls}">${sign}${r.toLocaleString("ja-JP")}円${pctStr}</span>`;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("statusToast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  setTimeout(() => el.classList.add("hidden"), 6000);
+}
+
+// Compute all portfolio totals, day-over-day diffs, and dividend breakdowns
+function computePortfolioMetrics(state) {
+  // 1. Domestic Stocks & ETF
+  let stocksVal = 0;
+  let stocksPrevVal = 0;
+  let stocksCost = 0;
+  let stockDivPreTax = 0;
+  let stockDivAfterTax = 0;
+  let newNisaDiv = 0;
+  let oldNisa2022Div = 0;
+  let oldNisa2023Div = 0;
+  let taxableStockDivPre = 0;
+  let taxableStockDivAfter = 0;
+
+  const stockRows = (state.holdings || []).map((h) => {
+    const shares = Number(h.shares) || 0;
+    const price = Number(h.price) || 0;
+    const prev = Number(h.prev_close) || price;
+    const avgCost = Number(h.average_cost) || 0;
+    const dps = Number(h.dps) || 0;
+
+    const val = shares * price;
+    const prevVal = shares * prev;
+    const diff = val - prevVal;
+    const cost = shares * avgCost;
+    const pnl = val - cost;
+
+    const newS = Number(h.new_nisa_shares) || 0;
+    const oldS = Number(h.old_nisa_shares) || 0;
+    const taxS = Math.max(0, shares - newS - oldS);
+
+    const dNew = newS * dps;
+    const dOld = oldS * dps;
+    const dTaxPre = taxS * dps;
+    const dTaxAfter = dTaxPre * AFTER_TAX_MULT;
+
+    const divPre = dNew + dOld + dTaxPre;
+    const divAfter = dNew + dOld + dTaxAfter;
+
+    if (h.include_in_total !== false) {
+      stocksVal += val;
+      stocksPrevVal += prevVal;
+      stocksCost += cost;
+      stockDivPreTax += divPre;
+      stockDivAfterTax += divAfter;
+      newNisaDiv += dNew;
+      if (h.old_nisa_year === 2022) oldNisa2022Div += dOld;
+      else if (oldS > 0) oldNisa2023Div += dOld;
+      taxableStockDivPre += dTaxPre;
+      taxableStockDivAfter += dTaxAfter;
+    }
+
+    return {
+      ...h,
+      val,
+      prevVal,
+      diff,
+      cost,
+      pnl,
+      newS,
+      oldS,
+      taxS,
+      divPre,
+      divAfter,
+      yieldPct: price > 0 ? (dps / price) * 100 : 0
+    };
+  });
+
+  const normalizeMonthDay = (s) => {
+    if (!s) return null;
+    const m = String(s).match(/(\d{1,2})[\/\-](\d{1,2})(?!\d)/);
+    if (!m) return null;
+    return `${parseInt(m[1], 10)}/${parseInt(m[2], 10)}`;
+  };
+  const marketDateNorm = normalizeMonthDay(state.market_date);
+  const staleFundKeys = new Set();
+
+  // 2. Orkan accounts
+  let orkanVal = 0;
+  let orkanPrevVal = 0;
+  let orkanUnitsTotal = 0;
+  let orkanTaxFreeVal = 0;
+  let orkanTaxableVal = 0;
+
+  const orkanRows = (state.orkan_accounts || []).map((acc) => {
+    const fInfo = state.fund_prices[acc.fund_key] || { nav: 10000, prev_nav: 10000, name: acc.fund_key };
+    const units = Number(acc.units) || 0;
+    const val = (units * Number(fInfo.nav)) / 10000;
+    const fundDateNorm = normalizeMonthDay(fInfo.as_of_date);
+    const isStale = Boolean(marketDateNorm && fundDateNorm && fundDateNorm !== marketDateNorm);
+    if (isStale) staleFundKeys.add(acc.fund_key);
+    const prevVal = isStale ? val : (units * Number(fInfo.prev_nav || fInfo.nav)) / 10000;
+    const diff = val - prevVal;
+    orkanVal += val;
+    orkanPrevVal += prevVal;
+    orkanUnitsTotal += units;
+    if (acc.tax_free) orkanTaxFreeVal += val;
+    else orkanTaxableVal += val;
+    return { ...acc, fundName: fInfo.name, nav: fInfo.nav, val, prevVal, diff, isStale };
+  });
+
+  // 3. Other Funds (Rakuten SCHD, Gold, SBI Japan High-Div)
+  let highDivFundsVal = 0;
+  let highDivFundsPrevVal = 0;
+  let goldFundVal = 0;
+  let goldFundPrevVal = 0;
+  let fundDistPreTax = 0;
+  let fundDistAfterTax = 0;
+
+  const otherFundRows = (state.other_funds || []).map((f) => {
+    const fInfo = state.fund_prices[f.fund_key] || { nav: 10000, prev_nav: 10000, dist_yield: 0 };
+    const units = Number(f.units) || 0;
+    const nav = Number(fInfo.nav) || 10000;
+    const prevNav = Number(fInfo.prev_nav) || nav;
+    const distYield = Number(fInfo.dist_yield) || 0;
+    const val = (units * nav) / 10000;
+    const fundDateNorm = normalizeMonthDay(fInfo.as_of_date);
+    const isStale = Boolean(marketDateNorm && fundDateNorm && fundDateNorm !== marketDateNorm);
+    if (isStale) staleFundKeys.add(f.fund_key);
+    const prevVal = isStale ? val : (units * prevNav) / 10000;
+    const diff = val - prevVal;
+    const distPre = val * (distYield / 100);
+    const distAfter = f.tax_free ? distPre : distPre * AFTER_TAX_MULT;
+
+    if (f.fund_key === "sbi_gold") {
+      goldFundVal += val;
+      goldFundPrevVal += prevVal;
+    } else {
+      highDivFundsVal += val;
+      highDivFundsPrevVal += prevVal;
+    }
+    fundDistPreTax += distPre;
+    fundDistAfterTax += distAfter;
+
+    return { ...f, nav, prevNav, distYield, val, prevVal, diff, distPre, distAfter, isStale };
+  });
+
+  // 4. JGBs (個人向け国債)
+  let jgbVal = 0;
+  let jgb10yVal = 0;
+  let jgb5yVal = 0;
+  let jgbInterestPre = 0;
+  let jgbInterestAfter = 0;
+
+  const jgbRows = (state.jgb_lots || []).map((lot) => {
+    const amt = Number(lot.amount) || 0;
+    const rate = Number(lot.rate) || 0;
+    const intPre = amt * (rate / 100);
+    const intAfter = intPre * AFTER_TAX_MULT;
+    jgbVal += amt;
+    if (String(lot.type).includes("10年")) jgb10yVal += amt;
+    else jgb5yVal += amt;
+    jgbInterestPre += intPre;
+    jgbInterestAfter += intAfter;
+    return { ...lot, intPre, intAfter };
+  });
+
+  // 5. Cash & Crypto
+  const cashVal = Number(state.cash_jpy) || 0;
+  const btcUnits = Number(state.crypto?.btc_units) || 0;
+  const btcPrice = Number(state.crypto?.btc_price_jpy) || 0;
+  const btcPrevPrice = Number(state.crypto?.btc_prev_price_jpy) || btcPrice;
+  const btcVal = btcUnits * btcPrice;
+  const btcPrevVal = btcUnits * btcPrevPrice;
+
+  // 6. Unsettled credit card deductions
+  const unsettledObj = state.unsettled_deductions || {};
+  const unsettledTotal = Object.values(unsettledObj).reduce((acc, v) => acc + (Number(v) || 0), 0);
+
+  const grossTotal = cashVal + jgbVal + stocksVal + orkanVal + highDivFundsVal + goldFundVal + btcVal;
+  const prevGrossTotal = cashVal + jgbVal + stocksPrevVal + orkanPrevVal + highDivFundsPrevVal + goldFundPrevVal + btcPrevVal;
+  const netTotal = grossTotal + unsettledTotal; // unsettledTotal is negative (-350,000)
+  const prevNetTotal = prevGrossTotal + unsettledTotal;
+  const marketDayDiff = netTotal - prevNetTotal;
+
+  const totalAnnualIncomePreTax = stockDivPreTax + fundDistPreTax + jgbInterestPre;
+  const totalAnnualIncomeAfterTax = stockDivAfterTax + fundDistAfterTax + jgbInterestAfter;
+
+  return {
+    cashVal,
+    jgbVal,
+    jgb10yVal,
+    jgb5yVal,
+    jgbInterestPre,
+    jgbInterestAfter,
+    stocksVal,
+    stocksPrevVal,
+    stocksDiff: stocksVal - stocksPrevVal,
+    stocksCost,
+    stocksPnl: stocksVal - stocksCost,
+    stockDivPreTax,
+    stockDivAfterTax,
+    newNisaDiv,
+    oldNisa2022Div,
+    oldNisa2023Div,
+    taxableStockDivPre,
+    taxableStockDivAfter,
+    orkanVal,
+    orkanPrevVal,
+    orkanDiff: orkanVal - orkanPrevVal,
+    orkanUnitsTotal,
+    orkanTaxFreeVal,
+    orkanTaxableVal,
+    highDivFundsVal,
+    highDivFundsPrevVal,
+    highDivFundsDiff: highDivFundsVal - highDivFundsPrevVal,
+    goldFundVal,
+    goldFundPrevVal,
+    goldFundDiff: goldFundVal - goldFundPrevVal,
+    fundDistPreTax,
+    fundDistAfterTax,
+    btcUnits,
+    btcPrice,
+    btcVal,
+    btcPrevVal,
+    btcDiff: btcVal - btcPrevVal,
+    unsettledTotal,
+    grossTotal,
+    netTotal,
+    prevNetTotal,
+    marketDayDiff,
+    staleFundCount: staleFundKeys.size,
+    totalAnnualIncomePreTax,
+    totalAnnualIncomeAfterTax,
+    stockRows,
+    orkanRows,
+    otherFundRows,
+    jgbRows
+  };
+}
+
+// Run 51 -> 100 age simulation for a given scenario config
+function simulateSingleScenario(state, metrics, scen, inflationAdjust = true) {
+  const startAge = Number(state.profile.current_age) || 51;
+  const baseYear = Number(state.profile.base_year) || 2026;
+  const jobMonthly = Number(state.profile.job_monthly_takehome) || 170000;
+  const pensionStartAge = Number(state.profile.pension_start_age) || 60;
+  const pensionMonthlyBase = Number(state.profile.pension_monthly) || 90000;
+  const livingMonthly69Base = Number(state.profile.living_expense_monthly_until_69) || 200000;
+  const livingAnnual70Base = Number(state.profile.living_expense_annual_from_70_real) || 1800000;
+
+  // Initial buckets (net of unsettled credit card deductions from cash)
+  let cash = metrics.cashVal + metrics.unsettledTotal;
+  let jgb10y = metrics.jgb10yVal;
+  let jgb5y = metrics.jgb5yVal;
+  let orkan = metrics.orkanVal;
+  let gold = metrics.goldFundVal + metrics.btcVal;
+  let stocksAndHighDiv = metrics.stocksVal + metrics.highDivFundsVal;
+
+  // Base dividend streams
+  let baseNewNisaDiv = metrics.newNisaDiv;
+  let baseOld2022Div = metrics.oldNisa2022Div;
+  let baseOld2023Div = metrics.oldNisa2023Div;
+  let baseTaxableEquityDivPre = metrics.taxableStockDivPre + metrics.fundDistPreTax;
+
+  const jgbTarget = Number(state.jgb_plan?.target_total) || 6000000;
+  const jgbMonthlyBuy = Number(state.jgb_plan?.monthly_purchase) || 500000;
+  const ratio10y = (Number(state.jgb_plan?.ratio_10y_percent) ?? 75) / 100;
+  const rate10yBase = Number(state.jgb_plan?.assumed_rate_10y) || 0.75;
+  const rate5yBase = Number(state.jgb_plan?.assumed_rate_5y) || 0.65;
+
+  const schedOrkan2026 = Number(state.scheduled_investments_2026?.orkan_remaining_from_cash) || 0;
+  const schedGold2026 = Number(state.scheduled_investments_2026?.gold_remaining_from_cash) || 0;
+  const schedStock2026 = Number(state.scheduled_investments_2026?.extra_stock_budget_from_cash) || 0;
+
+  const rOrkan = scen.orkanReturn / 100;
+  const rStockCap = scen.stockCapReturn / 100;
+  const rDivGrowth = scen.divGrowth / 100;
+  const rGold = scen.goldReturn / 100;
+  const rInf = scen.inflation / 100;
+  const shock = scen.initialShock / 100;
+
+  const years = [];
+  let depletedAge = null;
+
+  for (let idx = 0; idx <= 100 - startAge; idx++) {
+    const age = startAge + idx;
+    const calYear = baseYear + idx;
+    let events = [];
+
+    // 1. Scheduled cash -> investment transfers
+    if (calYear === 2026) {
+      events.push("フルバイト(11-12月)・年末投資振替");
+      const transferOrkan = Math.min(Math.max(0, cash), schedOrkan2026);
+      cash -= transferOrkan;
+      orkan += transferOrkan;
+
+      const transferGold = Math.min(Math.max(0, cash), schedGold2026);
+      cash -= transferGold;
+      gold += transferGold;
+
+      const transferStock = Math.min(Math.max(0, cash), schedStock2026);
+      cash -= transferStock;
+      stocksAndHighDiv += transferStock;
+
+      // Dec 2026 JGB buy (1 month = 500k)
+      const jgbRoom = Math.max(0, jgbTarget - (jgb10y + jgb5y));
+      const jgbBuy2026 = Math.min(Math.max(0, cash), jgbRoom, jgbMonthlyBuy);
+      cash -= jgbBuy2026;
+      jgb10y += jgbBuy2026 * ratio10y;
+      jgb5y += jgbBuy2026 * (1 - ratio10y);
+    } else if (calYear === 2027) {
+      events.push("4月末バイト退職(有休消化)・国債600万達成・旧NISA(2022双日)課税化");
+      const jgbRoom = Math.max(0, jgbTarget - (jgb10y + jgb5y));
+      const jgbBuy2027 = Math.min(Math.max(0, cash), jgbRoom, jgbMonthlyBuy * 12);
+      cash -= jgbBuy2027;
+      jgb10y += jgbBuy2027 * ratio10y;
+      jgb5y += jgbBuy2027 * (1 - ratio10y);
+    } else if (calYear === 2028) {
+      events.push("旧NISA(2023伊藤忠・丸紅・三井住友)課税化");
+    }
+
+    const livReduceAge = Number(state.profile.living_reduce_age) || 70;
+    if (age === pensionStartAge) {
+      events.push(`年金受給開始(月${(pensionMonthlyBase / 10000).toFixed(0)}万円)・iDeCo解禁`);
+    }
+    if (age === livReduceAge) {
+      events.push(`生活費を年${(livingAnnual70Base / 10000).toFixed(0)}万円(2026年価値)へ変更`);
+    }
+
+    // Apply initial shock in 2027 (first full year) if configured
+    if (idx === 1 && shock !== 0) {
+      orkan *= 1 + shock;
+      stocksAndHighDiv *= 1 + shock;
+    }
+
+    // 2. Work & Pension income
+    const infFactor = inflationAdjust ? Math.pow(1 + rInf, idx) : 1.0;
+    let workAndPension = 0;
+    if (calYear === 2026) {
+      // Remaining 2 months of 2026 (Nov-Dec)
+      workAndPension = jobMonthly * 2;
+    } else if (calYear === (Number(state.profile.job_end_year) || 2027)) {
+      const endMo = Number(state.profile.job_end_month) || 4;
+      workAndPension = jobMonthly * endMo;
+    }
+    if (age >= pensionStartAge) {
+      // Pension (adjusted slightly by inflation if enabled)
+      const penAnnual = pensionMonthlyBase * 12 * (inflationAdjust ? Math.pow(1 + rInf * 0.7, idx) : 1.0);
+      workAndPension += calYear === 2026 ? penAnnual * (2 / 12) : penAnnual;
+    }
+
+    // 3. Dividends, Distributions & Bond Interest (After-Tax)
+    const divGrowthFactor = Math.pow(1 + rDivGrowth, idx);
+    const scaleFactor = stocksAndHighDiv > 0 && metrics.stocksVal + metrics.highDivFundsVal > 0
+      ? Math.min(1.5, stocksAndHighDiv / (metrics.stocksVal + metrics.highDivFundsVal))
+      : 0;
+
+    const curNewNisaDiv = baseNewNisaDiv * divGrowthFactor * scaleFactor;
+    // 2022 Old NISA (Sojitz) tax-free in 2026, taxable from 2027+
+    const curOld2022AfterTax = baseOld2022Div * divGrowthFactor * scaleFactor * (calYear <= 2026 ? 1.0 : AFTER_TAX_MULT);
+    // 2023 Old NISA (Itochu, Marubeni, SMFG) tax-free in 2026-2027, taxable from 2028+
+    const curOld2023AfterTax = baseOld2023Div * divGrowthFactor * scaleFactor * (calYear <= 2027 ? 1.0 : AFTER_TAX_MULT);
+    const curTaxableEqAfterTax = baseTaxableEquityDivPre * divGrowthFactor * scaleFactor * AFTER_TAX_MULT;
+
+    // JGB interest: 10y variable tracks inflation slightly; 5y fixed stays near base
+    const effRate10y = Math.max(0.05, rate10yBase + (inflationAdjust ? Math.max(0, (scen.inflation - 1.0) * 0.4) : 0));
+    const jgbInterestAfter = (jgb10y * (effRate10y / 100) + jgb5y * (rate5yBase / 100)) * AFTER_TAX_MULT;
+
+    const fullYearDivAndInterest = curNewNisaDiv + curOld2022AfterTax + curOld2023AfterTax + curTaxableEqAfterTax + jgbInterestAfter;
+    const divAndInterest = calYear === 2026 ? fullYearDivAndInterest * (2 / 12) : fullYearDivAndInterest;
+
+    // 4. Living Expenses
+    const baseAnnualLiving = age < livReduceAge ? livingMonthly69Base * 12 : livingAnnual70Base;
+    const fullYearLiving = baseAnnualLiving * (calYear === 2026 ? 1.0 : infFactor);
+    const livingExpense = calYear === 2026 ? fullYearLiving * (2 / 12) : fullYearLiving;
+
+    // 5. Net cashflow before asset growth
+    const netCashflow = workAndPension + divAndInterest - livingExpense;
+
+    // 6. Apply market growth (2 months for 2026, full year for 2027+)
+    const timeFrac = calYear === 2026 ? 2 / 12 : 1.0;
+    orkan *= Math.pow(1 + rOrkan, timeFrac);
+    gold *= Math.pow(1 + rGold, timeFrac);
+    stocksAndHighDiv *= Math.pow(1 + rStockCap, timeFrac);
+
+    // 7. Apply cashflow / drawdown
+    cash += netCashflow;
+    if (cash < 0) {
+      let deficit = -cash;
+      cash = 0;
+
+      // Draw from JGBs first (5y then 10y)
+      const draw5y = Math.min(jgb5y, deficit);
+      jgb5y -= draw5y;
+      deficit -= draw5y;
+
+      const draw10y = Math.min(jgb10y, deficit);
+      jgb10y -= draw10y;
+      deficit -= draw10y;
+
+      // Next draw from Orkan
+      if (deficit > 0 && orkan > 0) {
+        const drawOrkan = Math.min(orkan, deficit);
+        orkan -= drawOrkan;
+        deficit -= drawOrkan;
+      }
+
+      // Next draw from Gold/BTC
+      if (deficit > 0 && gold > 0) {
+        const drawGold = Math.min(gold, deficit);
+        gold -= drawGold;
+        deficit -= drawGold;
+      }
+
+      // Finally draw from Domestic Stocks / High-Div Funds
+      if (deficit > 0 && stocksAndHighDiv > 0) {
+        const drawStocks = Math.min(stocksAndHighDiv, deficit);
+        stocksAndHighDiv -= drawStocks;
+        deficit -= drawStocks;
+      }
+
+      if (deficit > 0) {
+        cash = -deficit;
+      }
+    }
+
+    const totalAssets = cash + jgb10y + jgb5y + orkan + gold + stocksAndHighDiv;
+    if (totalAssets <= 0 && depletedAge === null) {
+      depletedAge = age;
+    }
+
+    years.push({
+      age,
+      year: calYear,
+      events: events.join(" / "),
+      workAndPension,
+      divAndInterest,
+      livingExpense,
+      netCashflow,
+      cash: Math.max(0, cash),
+      jgb: jgb10y + jgb5y,
+      investments: orkan + gold + stocksAndHighDiv,
+      totalAssets: Math.max(0, totalAssets)
+    });
+  }
+
+  return {
+    scenario: scen,
+    depletedAge,
+    years
+  };
+}
+
+function runAllScenarios(state, metrics) {
+  const infAdj = document.getElementById("chkInflationAdjust70")?.checked ?? true;
+  return {
+    optimistic: simulateSingleScenario(state, metrics, scenarioConfigs.optimistic, infAdj),
+    standard: simulateSingleScenario(state, metrics, scenarioConfigs.standard, infAdj),
+    slightly_pessimistic: simulateSingleScenario(state, metrics, scenarioConfigs.slightly_pessimistic, infAdj),
+    pessimistic: simulateSingleScenario(state, metrics, scenarioConfigs.pessimistic, infAdj)
+  };
+}
+
+// Canvas Charts
+function drawDonutChart(canvasId, slices) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w / 2;
+  const cy = h / 2;
+  const outerR = Math.min(w, h) / 2 - 14;
+  const innerR = outerR * 0.58;
+
+  const total = slices.reduce((s, x) => s + Math.max(0, x.value), 0);
+  if (total <= 0) return;
+
+  let angle = -Math.PI / 2;
+  slices.forEach((s) => {
+    const val = Math.max(0, s.value);
+    const sweep = (val / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, angle, angle + sweep);
+    ctx.arc(cx, cy, innerR, angle + sweep, angle, true);
+    ctx.closePath();
+    ctx.fillStyle = s.color;
+    ctx.fill();
+    angle += sweep;
+  });
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("純総資産", cx, cy - 8);
+  ctx.font = "bold 15px sans-serif";
+  ctx.fillText(fmtMan(total - 350000, 0), cx, cy + 12);
+}
+
+function drawDividendBarChart(canvasId, items) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 135;
+  const padR = 90;
+  const padT = 18;
+  const padB = 24;
+  const chartW = w - padL - padR;
+  const maxVal = Math.max(100000, ...items.map((x) => x.pre));
+  const rowH = (h - padT - padB) / items.length;
+
+  items.forEach((it, i) => {
+    const y = padT + i * rowH;
+    ctx.fillStyle = "#334155";
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(it.label, padL - 10, y + rowH * 0.55);
+
+    const wPre = (it.pre / maxVal) * chartW;
+    const wAfter = (it.after / maxVal) * chartW;
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillRect(padL, y + 6, wPre, rowH - 14);
+
+    ctx.fillStyle = it.color;
+    ctx.fillRect(padL, y + 6, wAfter, rowH - 14);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 11.5px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`${fmtYen(it.after)} (税引後)`, padL + wPre + 6, y + rowH * 0.55);
+  });
+}
+
+// Payment months mapping (typically 2-3 months after ex-div date in Japan)
+const STOCK_PAYMENT_MONTHS = {
+  "1605.T": [3, 9],    // INPEX (12月/6月決算)
+  "2914.T": [3, 9],    // JT (12月/6月決算)
+  "2502.T": [3, 9],    // アサヒ (12月/6月決算)
+  "8267.T": [5, 11],   // イオン (2月/8月決算)
+  "1928.T": [4, 10],   // 積水ハウス (1月/7月決算)
+  "8984.T": [5, 11],   // 大和ハウスリート (2月/8月決算)
+  "3283.T": [2, 8],    // プロロジスリート (5月/11月決算)
+  "435A.T": [2, 5, 8, 11], // iFreeETF配当ローテ (年4回)
+};
+
+function computeRolling12MonthDividends(appState, m) {
+  const now = new Date();
+  const startYear = now.getFullYear();
+  const startMonth = now.getMonth() + 1; // 1-12
+
+  const monthlyCashflow = [];
+  for (let i = 0; i < 12; i++) {
+    const mIdx = ((startMonth - 1 + i) % 12) + 1;
+    const yIdx = startYear + Math.floor((startMonth - 1 + i) / 12);
+    monthlyCashflow.push({
+      year: yIdx,
+      month: mIdx,
+      label: `${yIdx}年${mIdx}月`,
+      shortLabel: i === 0 ? `${mIdx}月(今月)` : (mIdx === 1 ? `'${String(yIdx).slice(2)}/1月` : `${mIdx}月`),
+      isCurrent: i === 0,
+      stocksTaxFree: 0,
+      stocksTaxable: 0,
+      funds: 0,
+      jgb: 0,
+      total: 0,
+      items: []
+    });
+  }
+
+  // 1. Stocks
+  (m.stockRows || []).forEach((r) => {
+    const ticker = r.ticker;
+    const name = r.name;
+    const dps = Number(r.dps) || 0;
+    if (dps <= 0) return;
+
+    const payMonths = STOCK_PAYMENT_MONTHS[ticker] || [6, 12];
+    const divPerPay = dps / payMonths.length;
+    const newS = Number(r.newS) || 0;
+    const oldS = Number(r.oldS) || 0;
+    const taxS = Number(r.taxS) || 0;
+
+    monthlyCashflow.forEach((slot) => {
+      if (payMonths.includes(slot.month)) {
+        const amtTf = (newS + oldS) * divPerPay;
+        const amtTax = taxS * divPerPay * AFTER_TAX_MULT;
+        const amtTot = amtTf + amtTax;
+        if (amtTot > 0) {
+          slot.stocksTaxFree += amtTf;
+          slot.stocksTaxable += amtTax;
+          slot.total += amtTot;
+          slot.items.push({ name, amount: Math.round(amtTot), type: "stock" });
+        }
+      }
+    });
+  });
+
+  // 2. Funds (楽天SCHD: 2, 5, 8, 11; SBI高配当: 1, 4, 7, 10)
+  (m.otherFundRows || []).forEach((f) => {
+    const fid = f.id;
+    const units = Number(f.units) || 0;
+    const nav = Number(f.nav) || 10000;
+    const distYield = Number(f.distYield) || 0;
+    if (units <= 0 || distYield <= 0) return;
+
+    const annualDist = (units / 10000) * nav * (distYield / 100);
+    const fPayMonths = fid.includes("schd") ? [2, 5, 8, 11] : [1, 4, 7, 10];
+    const distPerPay = (annualDist / fPayMonths.length) * AFTER_TAX_MULT;
+
+    monthlyCashflow.forEach((slot) => {
+      if (fPayMonths.includes(slot.month)) {
+        slot.funds += distPerPay;
+        slot.total += distPerPay;
+        slot.items.push({ name: f.name, amount: Math.round(distPerPay), type: "fund" });
+      }
+    });
+  });
+
+  // 3. JGB lots
+  (m.jgbRows || []).forEach((lot) => {
+    const amt = Number(lot.amount) || 0;
+    const rate = Number(lot.rate) || 0.7;
+    const odate = String(lot.order_date || "2026-08-01");
+    const oMo = parseInt(odate.split("-")[1], 10) || 8;
+    const jgbPayMonths = [((oMo - 1 + 6) % 12) + 1, oMo];
+    const intPerPay = ((amt * (rate / 100)) / 2) * AFTER_TAX_MULT;
+
+    monthlyCashflow.forEach((slot) => {
+      if (jgbPayMonths.includes(slot.month)) {
+        slot.jgb += intPerPay;
+        slot.total += intPerPay;
+        slot.items.push({ name: `${lot.type}(${Math.round(amt / 10000)}万)`, amount: Math.round(intPerPay), type: "jgb" });
+      }
+    });
+  });
+
+  return monthlyCashflow;
+}
+
+function drawMonthlyDividendsBarChart(canvasId, monthlyCashflow) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 65;
+  const padR = 25;
+  const padT = 32;
+  const padB = 42;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  const maxVal = Math.max(100000, ...monthlyCashflow.map((x) => x.total));
+  const yMax = Math.ceil(maxVal / 50000) * 50000;
+
+  // Y-axis grid lines
+  const gridSteps = 4;
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1;
+  ctx.font = "11px sans-serif";
+  ctx.fillStyle = "#94a3b8";
+  ctx.textAlign = "right";
+
+  for (let s = 0; s <= gridSteps; s++) {
+    const val = (yMax / gridSteps) * s;
+    const y = padT + plotH - (val / yMax) * plotH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+    ctx.fillText(`${Math.round(val / 10000)}万円`, padL - 8, y + 4);
+  }
+
+  // Draw 12 Bars
+  const n = monthlyCashflow.length;
+  const slotW = plotW / n;
+  const barW = Math.max(18, slotW * 0.58);
+
+  monthlyCashflow.forEach((slot, i) => {
+    const cx = padL + i * slotW + slotW / 2;
+    const bx = cx - barW / 2;
+    const totH = (slot.total / yMax) * plotH;
+    const by = padT + plotH - totH;
+
+    const stockVal = slot.stocksTaxFree + slot.stocksTaxable;
+    const fundVal = slot.funds;
+    const jgbVal = slot.jgb;
+
+    const sH = (stockVal / yMax) * plotH;
+    const fH = (fundVal / yMax) * plotH;
+    const jH = (jgbVal / yMax) * plotH;
+
+    let curY = padT + plotH;
+
+    // Stock segment (Blue)
+    if (sH > 0) {
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(bx, curY - sH, barW, sH);
+      curY -= sH;
+    }
+    // Fund segment (Purple)
+    if (fH > 0) {
+      ctx.fillStyle = "#8b5cf6";
+      ctx.fillRect(bx, curY - fH, barW, fH);
+      curY -= fH;
+    }
+    // JGB segment (Cyan)
+    if (jH > 0) {
+      ctx.fillStyle = "#0ea5e9";
+      ctx.fillRect(bx, curY - jH, barW, jH);
+      curY -= jH;
+    }
+
+    // Highlight border for Current Month (今月)
+    if (slot.isCurrent) {
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(bx - 2, by - 2, barW + 4, totH + 2);
+    }
+
+    // Amount text above bar
+    ctx.fillStyle = slot.total >= 50000 ? "#1e293b" : "#475569";
+    ctx.font = slot.total >= 100000 ? "bold 11.5px sans-serif" : "bold 10.5px sans-serif";
+    ctx.textAlign = "center";
+    if (slot.total > 0) {
+      const txt = slot.total >= 10000 ? `${(slot.total / 10000).toFixed(1)}万` : `${Math.round(slot.total / 1000)}k`;
+      ctx.fillText(txt, cx, by - 6);
+    } else {
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText("0円", cx, padT + plotH - 4);
+    }
+
+    // X-axis label
+    ctx.fillStyle = slot.isCurrent ? "#d97706" : (slot.month === 12 || slot.month === 6 ? "#0f172a" : "#64748b");
+    ctx.font = slot.isCurrent ? "bold 11.5px sans-serif" : "11px sans-serif";
+    ctx.fillText(slot.shortLabel, cx, padT + plotH + 18);
+  });
+}
+
+function drawSimulationLineChart(canvasId, simResults) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 75;
+  const padR = 30;
+  const padT = 28;
+  const padB = 42;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  const seriesList = [
+    simResults.optimistic,
+    simResults.standard,
+    simResults.slightly_pessimistic,
+    simResults.pessimistic
+  ];
+
+  let maxAsset = 50000000;
+  seriesList.forEach((sr) => {
+    sr.years.forEach((y) => {
+      if (y.totalAssets > maxAsset) maxAsset = y.totalAssets;
+    });
+  });
+  maxAsset = Math.ceil(maxAsset / 20000000) * 20000000;
+
+  const numPoints = seriesList[0].years.length;
+
+  // Grid lines
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1;
+  const yTicks = 5;
+  for (let i = 0; i <= yTicks; i++) {
+    const val = (maxAsset / yTicks) * i;
+    const y = padT + plotH - (val / maxAsset) * plotH;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "11.5px sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(`${Math.round(val / 10000).toLocaleString()}万`, padL - 8, y + 4);
+  }
+
+  // Age X-axis ticks & milestone vertical lines
+  seriesList[0].years.forEach((pt, idx) => {
+    if (pt.age % 5 === 0 || pt.age === 51 || pt.age === 100) {
+      const x = padL + (idx / (numPoints - 1)) * plotW;
+      ctx.strokeStyle = pt.age === 60 || pt.age === 70 ? "#94a3b8" : "#f1f5f9";
+      ctx.beginPath();
+      ctx.moveTo(x, padT);
+      ctx.lineTo(x, padT + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "11.5px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${pt.age}歳`, x, padT + plotH + 18);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px sans-serif";
+      ctx.fillText(`(${pt.year})`, x, padT + plotH + 31);
+    }
+  });
+
+  // Milestone annotations
+  const pAge = Number(appState?.profile?.pension_start_age) || 60;
+  const pMan = Math.round((Number(appState?.profile?.pension_monthly) || 90000) / 10000);
+  const lAge = Number(appState?.profile?.living_reduce_age) || 70;
+  const lMan = Math.round((Number(appState?.profile?.living_expense_annual_from_70_real) || 1800000) / 10000);
+  [
+    { age: pAge, text: `${pAge}歳: 年金月${pMan}万開始` },
+    { age: lAge, text: `${lAge}歳: 生活費年${lMan}万へ` }
+  ].forEach((ms) => {
+    const idx = seriesList[0].years.findIndex((y) => y.age === ms.age);
+    if (idx >= 0) {
+      const x = padL + (idx / (numPoints - 1)) * plotW;
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(ms.text, x + 4, padT + 14);
+    }
+  });
+
+  // Draw scenario lines
+  seriesList.forEach((sr) => {
+    ctx.strokeStyle = sr.scenario.color;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    sr.years.forEach((pt, idx) => {
+      const x = padL + (idx / (numPoints - 1)) * plotW;
+      const y = padT + plotH - (pt.totalAssets / maxAsset) * plotH;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+
+  // Legend at top right
+  let lx = padL + 10;
+  seriesList.forEach((sr) => {
+    ctx.fillStyle = sr.scenario.color;
+    ctx.fillRect(lx, 6, 16, 4);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(sr.scenario.label, lx + 20, 12);
+    lx += 95;
+  });
+}
+
+// Render whole UI
+let historyChartRange = "all";
+let historyChartPoints = [];
+let historyCanvasEventsBound = false;
+
+function getJstDateInfo() {
+  const now = new Date();
+  const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+  const pad = (n) => String(n).padStart(2, "0");
+  const y = jst.getFullYear();
+  const mo = pad(jst.getMonth() + 1);
+  const d = pad(jst.getDate());
+  const hh = pad(jst.getHours());
+  const mm = pad(jst.getMinutes());
+  const ss = pad(jst.getSeconds());
+  return {
+    date: `${y}-${mo}-${d}`,
+    timestamp: `${y}-${mo}-${d}T${hh}:${mm}:${ss}+09:00`
+  };
+}
+
+function mergeHistories(listA, listB) {
+  const byDate = new Map();
+  const addList = (arr) => {
+    if (!Array.isArray(arr)) return;
+    for (const item of arr) {
+      if (!item || !item.date || item.total_net_jpy === undefined || item.total_net_jpy === null) continue;
+      const existing = byDate.get(item.date);
+      if (!existing || String(item.timestamp || "") >= String(existing.timestamp || "")) {
+        byDate.set(item.date, {
+          date: String(item.date),
+          timestamp: item.timestamp || `${item.date}T00:00:00+09:00`,
+          total_net_jpy: Math.round(Number(item.total_net_jpy) || 0),
+          breakdown: item.breakdown || existing?.breakdown || {}
+        });
+      }
+    }
+  };
+  addList(listA);
+  addList(listB);
+  const merged = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+  return merged.slice(-3650);
+}
+
+function upsertTodayHistoryLocal(m) {
+  if (!m || !Number.isFinite(m.netTotal)) return;
+  const { date, timestamp } = getJstDateInfo();
+  const entry = {
+    date,
+    timestamp,
+    total_net_jpy: Math.round(m.netTotal),
+    breakdown: {
+      cash: m.cashVal,
+      jgb: m.jgbVal,
+      stocks: m.stocksVal,
+      orkan: m.orkanVal,
+      other_funds: m.highDivFundsVal + m.goldFundVal,
+      btc: m.btcVal,
+      unsettled: m.unsettledTotal
+    }
+  };
+  appHistory = mergeHistories(appHistory, [entry]);
+  try {
+    localStorage.setItem("asset_sim_standalone_history", JSON.stringify(appHistory));
+  } catch (e) {}
+}
+
+function formatHistoryTime(ts) {
+  if (!ts) return "--:--";
+  const m = String(ts).match(/T(\d{2}:\d{2})/);
+  return m ? m[1] : "--:--";
+}
+
+function renderAssetHistoryChart() {
+  const canvas = document.getElementById("assetHistoryChartCanvas");
+  if (!canvas) return;
+
+  const fullList = mergeHistories(appHistory, []);
+  let list = fullList;
+  if (historyChartRange !== "all" && fullList.length > 0) {
+    const days = Number(historyChartRange) || 30;
+    const cutoff = new Date(Date.now() - days * 86400000);
+    const jstCut = new Date(cutoff.getTime() + (9 * 60 + cutoff.getTimezoneOffset()) * 60000);
+    const pad = (n) => String(n).padStart(2, "0");
+    const cutStr = `${jstCut.getFullYear()}-${pad(jstCut.getMonth() + 1)}-${pad(jstCut.getDate())}`;
+    const filtered = fullList.filter((item) => item.date >= cutStr);
+    list = filtered.length > 0 ? filtered : fullList.slice(-1);
+  }
+
+  // Update summary stats
+  const daysEl = document.getElementById("histStatDays");
+  const chgEl = document.getElementById("histStatChange");
+  const maxEl = document.getElementById("histStatMax");
+  const minEl = document.getElementById("histStatMin");
+  const noteEl = document.getElementById("histStatNote");
+
+  if (daysEl) daysEl.textContent = `${list.length}日`;
+  if (list.length === 0) {
+    if (chgEl) chgEl.textContent = "---";
+    if (maxEl) maxEl.textContent = "---";
+    if (minEl) minEl.textContent = "---";
+    if (noteEl) noteEl.textContent = "株価取得や保存を行うと自動で日次記録が始まります";
+  } else {
+    const vals = list.map((x) => x.total_net_jpy);
+    const maxV = Math.max(...vals);
+    const minV = Math.min(...vals);
+    const firstV = list[0].total_net_jpy;
+    const lastV = list[list.length - 1].total_net_jpy;
+    const diff = lastV - firstV;
+    if (maxEl) maxEl.textContent = `${fmtMan(maxV, 1)} (${fmtYen(maxV)})`;
+    if (minEl) minEl.textContent = `${fmtMan(minV, 1)} (${fmtYen(minV)})`;
+    if (chgEl) {
+      if (list.length >= 2) {
+        const pct = firstV > 0 ? (diff / firstV) * 100 : 0;
+        const color = diff >= 0 ? "#16a34a" : "#dc2626";
+        chgEl.innerHTML = `<span style="color:${color};">${fmtYen(diff, true)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span>`;
+      } else {
+        chgEl.textContent = "初回記録日";
+      }
+    }
+    if (noteEl) {
+      const latest = list[list.length - 1];
+      noteEl.textContent = `最新記録: ${latest.date} ${formatHistoryTime(latest.timestamp)} 更新`;
+    }
+  }
+
+  // Render history table (newest first)
+  const tbody = document.getElementById("assetHistoryTableBody");
+  if (tbody) {
+    if (fullList.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;">まだ記録がありません</td></tr>`;
+    } else {
+      const rows = [];
+      for (let i = fullList.length - 1; i >= 0; i--) {
+        const cur = fullList[i];
+        const prev = i > 0 ? fullList[i - 1] : null;
+        const diffHtml = prev ? fmtDiffHtml(cur.total_net_jpy - prev.total_net_jpy, prev.total_net_jpy) : '<span style="color:#64748b;">初回</span>';
+        rows.push(`
+          <tr>
+            <td><strong>${cur.date}</strong></td>
+            <td>${formatHistoryTime(cur.timestamp)}</td>
+            <td class="num"><strong>${fmtYen(cur.total_net_jpy)}</strong> <span style="color:#64748b;font-size:11px;">(${fmtMan(cur.total_net_jpy, 1)})</span></td>
+            <td class="num">${diffHtml}</td>
+          </tr>
+        `);
+      }
+      tbody.innerHTML = rows.join("");
+    }
+  }
+
+  // Draw chart on high-DPI canvas
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const cssW = Math.max(300, Math.floor(rect.width || 600));
+  const cssH = Math.max(220, Math.floor(rect.height || 260));
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = cssW * dpr;
+  canvas.height = cssH * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const padL = 72;
+  const padR = 24;
+  const padT = 28;
+  const padB = 34;
+  const plotW = cssW - padL - padR;
+  const plotH = cssH - padT - padB;
+
+  historyChartPoints = [];
+
+  if (list.length === 0) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("まだ日次履歴がありません。株価更新や保存を行うとグラフが表示されます。", cssW / 2, cssH / 2);
+    return;
+  }
+
+  const vals = list.map((d) => d.total_net_jpy);
+  let minVal = Math.min(...vals);
+  let maxVal = Math.max(...vals);
+  if (minVal === maxVal) {
+    const pad = Math.max(500000, Math.round(maxVal * 0.02));
+    minVal = Math.max(0, minVal - pad);
+    maxVal = maxVal + pad;
+  } else {
+    const span = maxVal - minVal;
+    minVal = Math.max(0, minVal - span * 0.15);
+    maxVal = maxVal + span * 0.15;
+  }
+
+  const yOf = (v) => padT + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
+  const xOf = (idx) => list.length === 1 ? padL + plotW / 2 : padL + (idx / (list.length - 1)) * plotW;
+
+  // Horizontal grid lines & Y-axis labels
+  const gridSteps = 4;
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= gridSteps; i++) {
+    const v = minVal + ((maxVal - minVal) * i) / gridSteps;
+    const y = yOf(v);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#64748b";
+    const man = Math.round(v / 10000);
+    ctx.fillText(`${man.toLocaleString("ja-JP")}万`, padL - 8, y);
+  }
+
+  // Compute point coordinates
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    const prevItem = i > 0 ? list[i - 1] : null;
+    historyChartPoints.push({
+      x: xOf(i),
+      y: yOf(item.total_net_jpy),
+      item,
+      prevItem
+    });
+  }
+
+  // Area gradient fill & line
+  if (historyChartPoints.length >= 2) {
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, "rgba(37, 99, 235, 0.22)");
+    grad.addColorStop(1, "rgba(37, 99, 235, 0.01)");
+    ctx.beginPath();
+    ctx.moveTo(historyChartPoints[0].x, padT + plotH);
+    for (const pt of historyChartPoints) ctx.lineTo(pt.x, pt.y);
+    ctx.lineTo(historyChartPoints[historyChartPoints.length - 1].x, padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(historyChartPoints[0].x, historyChartPoints[0].y);
+    for (let i = 1; i < historyChartPoints.length; i++) {
+      ctx.lineTo(historyChartPoints[i].x, historyChartPoints[i].y);
+    }
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+  } else {
+    // Single day: draw subtle horizontal dashed reference line
+    const pt = historyChartPoints[0];
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#93c5fd";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, pt.y);
+    ctx.lineTo(padL + plotW, pt.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw markers
+  const showAllDots = historyChartPoints.length <= 45;
+  for (let i = 0; i < historyChartPoints.length; i++) {
+    const pt = historyChartPoints[i];
+    const isLast = i === historyChartPoints.length - 1;
+    if (showAllDots || isLast) {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, isLast ? 5 : 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = isLast ? "#1d4ed8" : "#2563eb";
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  // Latest value callout label
+  const lastPt = historyChartPoints[historyChartPoints.length - 1];
+  const latestLabel = fmtMan(lastPt.item.total_net_jpy, 1);
+  ctx.font = "bold 12px sans-serif";
+  ctx.fillStyle = "#1e3a8a";
+  ctx.textAlign = historyChartPoints.length === 1 ? "center" : "right";
+  ctx.textBaseline = "bottom";
+  const labelX = historyChartPoints.length === 1 ? lastPt.x : Math.min(padL + plotW, lastPt.x + 6);
+  ctx.fillText(latestLabel, labelX, Math.max(padT - 4, lastPt.y - 8));
+
+  // X-axis date labels (auto-thinned)
+  ctx.font = "11px sans-serif";
+  ctx.fillStyle = "#64748b";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  const maxLabels = Math.max(2, Math.floor(plotW / 68));
+  const step = Math.max(1, Math.ceil(list.length / maxLabels));
+  for (let i = 0; i < list.length; i += step) {
+    const pt = historyChartPoints[i];
+    const lbl = pt.item.date.slice(5).replace("-", "/");
+    ctx.fillText(lbl, pt.x, padT + plotH + 8);
+  }
+  if (list.length > 1 && (list.length - 1) % step !== 0) {
+    const pt = historyChartPoints[list.length - 1];
+    const lbl = pt.item.date.slice(5).replace("-", "/");
+    ctx.fillText(lbl, pt.x, padT + plotH + 8);
+  }
+
+  // Bind hover / touch tooltip once
+  if (!historyCanvasEventsBound) {
+    historyCanvasEventsBound = true;
+    const tooltip = document.getElementById("assetHistoryTooltip");
+    const showTip = (clientX, clientY) => {
+      if (!tooltip || historyChartPoints.length === 0) return;
+      const r = canvas.getBoundingClientRect();
+      const mx = clientX - r.left;
+      let nearest = historyChartPoints[0];
+      let bestDist = Infinity;
+      for (const pt of historyChartPoints) {
+        const d = Math.abs(pt.x - mx);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = pt;
+        }
+      }
+      if (bestDist > 48 && historyChartPoints.length > 1) {
+        tooltip.style.display = "none";
+        return;
+      }
+      const cur = nearest.item;
+      const prev = nearest.prevItem;
+      let diffLine = "初回記録";
+      if (prev) {
+        const diff = cur.total_net_jpy - prev.total_net_jpy;
+        const pct = prev.total_net_jpy > 0 ? (diff / prev.total_net_jpy) * 100 : 0;
+        const col = diff >= 0 ? "#4ade80" : "#f87171";
+        diffLine = `<span style="color:${col};">前回比: ${fmtYen(diff, true)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span>`;
+      }
+      tooltip.innerHTML = `
+        <div><strong>${cur.date}</strong> (${formatHistoryTime(cur.timestamp)} 時点)</div>
+        <div style="font-size:14px;font-weight:700;margin-top:2px;">${fmtYen(cur.total_net_jpy)} <span style="font-size:11px;font-weight:400;">(${fmtMan(cur.total_net_jpy, 1)})</span></div>
+        <div>${diffLine}</div>
+      `;
+      tooltip.style.display = "block";
+      const tipW = tooltip.offsetWidth || 180;
+      const leftPos = Math.min(Math.max(8, nearest.x - tipW / 2), r.width - tipW - 8);
+      const topPos = Math.max(4, nearest.y - 78);
+      tooltip.style.left = `${leftPos}px`;
+      tooltip.style.top = `${topPos}px`;
+    };
+    canvas.addEventListener("mousemove", (e) => showTip(e.clientX, e.clientY));
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches[0]) showTip(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener("mouseleave", () => {
+      if (tooltip) tooltip.style.display = "none";
+    });
+    window.addEventListener("resize", () => {
+      if (document.getElementById("tab-dashboard")?.classList.contains("active")) {
+        renderAssetHistoryChart();
+      }
+    });
+  }
+}
+
+function renderAll() {
+  if (!appState) return;
+  const m = computePortfolioMetrics(appState);
+  const sim = runAllScenarios(appState, m);
+
+  // Header labels
+  document.getElementById("asOfDateLabel").textContent = appState.as_of_date || "2026-11-17";
+  document.getElementById("currentAgeLabel").textContent = appState.profile.current_age;
+  document.getElementById("lastFetchLabel").textContent = appState.last_price_fetch || "基準値表示中（上のボタンで最新取得可）";
+
+  // Top KPIs
+  document.getElementById("kpiTotalNet").textContent = `${fmtYen(m.netTotal)} (${fmtMan(m.netTotal, 1)})`;
+  document.getElementById("kpiMarketDiff").innerHTML = fmtDiffHtml(m.marketDayDiff, m.prevNetTotal);
+  document.getElementById("kpiUnsettledTotal").textContent = fmtYen(m.unsettledTotal, true);
+
+  const otherFundsDiff = m.highDivFundsDiff + m.goldFundDiff;
+  let snapText = `前日比内訳: 株 ${fmtYen(m.stocksDiff, true)} / オルカン ${fmtYen(m.orkanDiff, true)} / 他投信 ${fmtYen(otherFundsDiff, true)} / BTC ${fmtYen(m.btcDiff, true)}`;
+  if (m.staleFundCount > 0) {
+    snapText += ` (※当日未反映投信${m.staleFundCount}本は前日比0円扱い)`;
+  }
+  if (appHistory && appHistory.length >= 2) {
+    const prevSnap = appHistory[appHistory.length - 2];
+    const snapDiff = m.netTotal - prevSnap.total_net_jpy;
+    snapText += ` ｜ 前回保存(${prevSnap.date})比: ${fmtYen(snapDiff, true)}`;
+  } else {
+    snapText += ` ｜ 控除前総額: ${fmtYen(m.grossTotal)}`;
+  }
+  document.getElementById("kpiPrevSnapshotDiff").textContent = snapText;
+
+  const monthlyAfterTax = m.totalAnnualIncomeAfterTax / 12;
+  document.getElementById("kpiAnnualDivAfterTax").textContent = `${fmtYen(m.totalAnnualIncomeAfterTax)} /年`;
+  document.getElementById("kpiMonthlyDivAfterTax").textContent = `${fmtYen(monthlyAfterTax)} /月`;
+  document.getElementById("kpiAnnualDivPreTax").textContent = fmtYen(m.totalAnnualIncomePreTax);
+
+  const livingMonthly = Number(appState.profile.living_expense_monthly_until_69) || 200000;
+  const cover50s = (monthlyAfterTax / livingMonthly) * 100;
+  const cover60s = ((monthlyAfterTax + (Number(appState.profile.pension_monthly) || 90000)) / livingMonthly) * 100;
+  document.getElementById("kpiLivingCoverRate").textContent =
+    `生活費(月20万)カバー率: 無職期 ${cover50s.toFixed(1)}% → 60歳年金加算後 ${cover60s.toFixed(1)}%`;
+
+  document.getElementById("kpiOrkanTotal").textContent = fmtYen(m.orkanVal);
+  document.getElementById("kpiOrkanUnits").textContent = `${m.orkanUnitsTotal.toLocaleString("ja-JP")}口`;
+  document.getElementById("kpiOrkanDiff").innerHTML = fmtDiffHtml(m.orkanDiff, m.orkanPrevVal);
+
+  const fmt100 = (sr) => sr.depletedAge ? `${sr.depletedAge}歳で枯渇` : fmtMan(sr.years[sr.years.length - 1].totalAssets, 0);
+  document.getElementById("miniOpt").textContent = fmt100(sim.optimistic);
+  document.getElementById("miniStd").textContent = fmt100(sim.standard);
+  document.getElementById("miniSpess").textContent = fmt100(sim.slightly_pessimistic);
+  document.getElementById("miniPess").textContent = fmt100(sim.pessimistic);
+
+  // TAB 1: Portfolio Donut & Breakdown Table
+  const classes = [
+    { label: "保有現金（国債別枠）", value: m.cashVal, diff: 0, prev: m.cashVal, color: "#0ea5e9" },
+    { label: "個人向け国債（10年・5年）", value: m.jgbVal, diff: 0, prev: m.jgbVal, color: "#0284c7" },
+    { label: "国内個別株・ETF（34銘柄）", value: m.stocksVal, diff: m.stocksDiff, prev: m.stocksPrevVal, color: "#2563eb" },
+    { label: "オルカン投信（全11区分）", value: m.orkanVal, diff: m.orkanDiff, prev: m.orkanPrevVal, color: "#16a34a" },
+    { label: "高配当投信（楽天SCHD・SBI日本）", value: m.highDivFundsVal, diff: m.highDivFundsDiff, prev: m.highDivFundsPrevVal, color: "#8b5cf6" },
+    { label: "純金投信（サクッと純金）", value: m.goldFundVal, diff: m.goldFundDiff, prev: m.goldFundPrevVal, color: "#eab308" },
+    { label: "ビットコイン（0.019口）", value: m.btcVal, diff: m.btcDiff, prev: m.btcPrevVal, color: "#f97316" }
+  ];
+
+  drawDonutChart("portfolioDonutCanvas", classes);
+  renderAssetHistoryChart();
+
+  const summaryTbody = document.getElementById("assetClassSummaryBody");
+  summaryTbody.innerHTML = classes.map((c) => {
+    const ratio = m.grossTotal > 0 ? (c.value / m.grossTotal) * 100 : 0;
+    return `
+      <tr>
+        <td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c.color};margin-right:6px;"></span>${c.label}</td>
+        <td class="num"><strong>${fmtYen(c.value)}</strong></td>
+        <td class="num">${c.diff === 0 ? "±0円" : fmtDiffHtml(c.diff, c.prev)}</td>
+        <td class="num">${ratio.toFixed(1)}%</td>
+      </tr>
+    `;
+  }).join("") + `
+    <tr style="background:#fef2f2;">
+      <td><strong>クレジット決済 精算前金額（控除）</strong></td>
+      <td class="num down"><strong>${fmtYen(m.unsettledTotal, true)}</strong></td>
+      <td class="num">-</td>
+      <td class="num">-</td>
+    </tr>
+    <tr style="background:#f8fafc;font-weight:800;">
+      <td>純総資産（精算前控除後 合計）</td>
+      <td class="num">${fmtYen(m.netTotal)}</td>
+      <td class="num">${fmtDiffHtml(m.marketDayDiff, m.prevNetTotal)}</td>
+      <td class="num">100.0%</td>
+    </tr>
+  `;
+
+  // Bond Advisor Panel
+  const r10Pct = Number(appState.jgb_plan?.ratio_10y_percent ?? 75);
+  const remJgb = Math.max(0, (Number(appState.jgb_plan?.target_total) || 6000000) - m.jgbVal);
+  const add10y = remJgb * (r10Pct / 100);
+  const add5y = remJgb * ((100 - r10Pct) / 100);
+  const final10y = m.jgb10yVal + add10y;
+  const final5y = m.jgb5yVal + add5y;
+  const rate10 = Number(appState.jgb_plan?.assumed_rate_10y) || 0.75;
+  const rate5 = Number(appState.jgb_plan?.assumed_rate_5y) || 0.65;
+  const estAnnualIntAfter = (final10y * (rate10 / 100) + final5y * (rate5 / 100)) * AFTER_TAX_MULT;
+  const monthsNeeded = Math.ceil(remJgb / (Number(appState.jgb_plan?.monthly_purchase) || 500000));
+
+  document.getElementById("jgbRatioSlider").value = r10Pct;
+  document.getElementById("jgbRatioText").textContent =
+    `変動10年: ${r10Pct}%（+${fmtMan(add10y, 0)}） / 固定5年: ${100 - r10Pct}%（+${fmtMan(add5y, 0)}）`;
+  document.getElementById("bondAdvisorSummary").innerHTML = `
+    <div>・<strong>600万円到達時の構成</strong>：変動10年 <strong>${fmtMan(final10y, 0)}</strong> ＋ 固定5年 <strong>${fmtMan(final5y, 0)}</strong>（残り${monthsNeeded}ヶ月・2027年7月頃に完了予定）</div>
+    <div>・<strong>600万円到達後の年間受取利子（税引後）</strong>：約 <strong>${fmtYen(estAnnualIntAfter)}/年</strong>（現在の200万円時点: ${fmtYen(m.jgbInterestAfter)}/年）</div>
+    <div>・<strong>買増完了後の保有現金残高見込み</strong>：約 <strong>${fmtMan(m.cashVal - remJgb - (Number(appState.scheduled_investments_2026?.orkan_remaining_from_cash) || 0), 1)}</strong>（生活防衛資金として十分確保）</div>
+  `;
+
+  // TAB 2: Holdings Tables
+  renderHoldingsTab(m);
+
+  // TAB 3: Dividends Tab
+  renderDividendsTab(m);
+
+  // TAB 4: Simulation Tab
+  renderSimulationTab(m, sim);
+}
+
+function renderHoldingsTab(m) {
+  const filter = (document.getElementById("stockSearchInput")?.value || "").trim().toLowerCase();
+  const tbody = document.getElementById("stocksTableBody");
+
+  const filtered = m.stockRows.filter((r) =>
+    !filter || r.ticker.toLowerCase().includes(filter) || r.name.toLowerCase().includes(filter)
+  );
+
+  tbody.innerHTML = filtered.map((r) => {
+    let badgeCls = "nisa-tax";
+    if (r.newS > 0) badgeCls = "nisa-new";
+    else if (r.oldS > 0) badgeCls = "nisa-old";
+
+    return `
+      <tr>
+        <td><strong>${r.ticker}</strong></td>
+        <td>${r.name}</td>
+        <td><span class="nisa-pill ${badgeCls}">${r.priority_account_label}</span></td>
+        <td class="num"><input type="number" class="inline-input" data-stock-field="shares" data-ticker="${r.ticker}" value="${r.shares}" /></td>
+        <td class="num"><input type="number" class="inline-input" step="0.1" data-stock-field="average_cost" data-ticker="${r.ticker}" value="${r.average_cost}" /></td>
+        <td class="num"><input type="number" class="inline-input" step="0.5" data-stock-field="price" data-ticker="${r.ticker}" value="${r.price}" /></td>
+        <td class="num">${fmtDiffHtml(r.diff, r.prevVal)}</td>
+        <td class="num"><strong>${fmtYen(r.val)}</strong></td>
+        <td class="num ${r.pnl >= 0 ? "up" : "down"}">${fmtYen(r.pnl, true)}</td>
+        <td class="num"><input type="number" class="inline-input" step="0.5" data-stock-field="dps" data-ticker="${r.ticker}" value="${r.dps}" /></td>
+        <td class="num"><strong>${fmtYen(r.divAfter)}</strong></td>
+        <td class="num">${r.yieldPct.toFixed(2)}%</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.getElementById("stocksTableFoot").innerHTML = `
+    <tr>
+      <td colspan="7">国内株・ETF 合計（${m.stockRows.length}銘柄）</td>
+      <td class="num">${fmtYen(m.stocksVal)}</td>
+      <td class="num ${m.stocksPnl >= 0 ? "up" : "down"}">${fmtYen(m.stocksPnl, true)}</td>
+      <td class="num">-</td>
+      <td class="num">${fmtYen(m.stockDivAfterTax)}</td>
+      <td class="num">${m.stocksVal > 0 ? ((m.stockDivPreTax / m.stocksVal) * 100).toFixed(2) : "0.00"}%</td>
+    </tr>
+  `;
+
+  // Orkan NAV editors
+  const emaxis = appState.fund_prices.emaxis_orkan;
+  const rplus = appState.fund_prices.rakuten_plus_orkan;
+  document.getElementById("orkanNavEditors").innerHTML = `
+    <div class="form-row">
+      <label><strong>eMAXIS Slim オルカン</strong> 基準価額(1万口) ${emaxis.as_of_date ? `<span style="font-size:11px;color:#2563eb;background:#eff6ff;padding:1px 6px;border-radius:4px;margin-left:4px;">${emaxis.as_of_date}付</span>` : ""}:</label>
+      <input type="number" class="inline-input" data-fund-nav="emaxis_orkan" value="${emaxis.nav}" />
+    </div>
+    <div class="form-row">
+      <label><strong>楽天・プラス・オルカン(iDeCo)</strong> 基準価額 ${rplus.as_of_date ? `<span style="font-size:11px;color:#2563eb;background:#eff6ff;padding:1px 6px;border-radius:4px;margin-left:4px;">${rplus.as_of_date}付</span>` : ""}:</label>
+      <input type="number" class="inline-input" data-fund-nav="rakuten_plus_orkan" value="${rplus.nav}" />
+    </div>
+  `;
+
+  document.getElementById("orkanTableBody").innerHTML = m.orkanRows.map((r) => `
+    <tr>
+      <td><strong>${r.broker}</strong></td>
+      <td><span class="nisa-pill ${r.tax_free ? "nisa-new" : "nisa-tax"}">${r.account}</span></td>
+      <td>${r.fund_key === "rakuten_plus_orkan" ? "楽天プラス・オルカン" : "eMAXIS Slim オルカン"}</td>
+      <td class="num"><input type="number" class="inline-input" data-orkan-id="${r.id}" value="${r.units}" style="width:105px;" /></td>
+      <td class="num"><strong>${fmtYen(r.val)}</strong></td>
+      <td class="num">${fmtDiffHtml(r.diff, r.prevVal)}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("orkanTableFoot").innerHTML = `
+    <tr>
+      <td colspan="3">オルカン 合計</td>
+      <td class="num">${m.orkanUnitsTotal.toLocaleString("ja-JP")}口</td>
+      <td class="num">${fmtYen(m.orkanVal)}</td>
+      <td class="num">${fmtDiffHtml(m.orkanDiff, m.orkanPrevVal)}</td>
+    </tr>
+  `;
+
+  // Unsettled deductions
+  const dedGrid = document.getElementById("deductionsGrid");
+  dedGrid.innerHTML = Object.entries(appState.unsettled_deductions || {}).map(([k, v]) => `
+    <div class="deduction-item">
+      <span><strong>${k}</strong></span>
+      <input type="number" step="10000" data-deduction-key="${k}" value="${v}" />
+    </div>
+  `).join("");
+
+  // Other funds
+  document.getElementById("otherFundsTableBody").innerHTML = m.otherFundRows.map((f) => {
+    const finfo = appState.fund_prices?.[f.fund_key] || {};
+    const dateLabel = finfo.as_of_date ? `<span style="font-size:10px;color:#2563eb;margin-left:4px;">(${finfo.as_of_date}付)</span>` : "";
+    return `
+    <tr>
+      <td><strong>${f.name}</strong>${dateLabel}<br/><span class="help-note">${f.broker} (${f.account})</span></td>
+      <td class="num"><input type="number" class="inline-input" data-otherfund-units="${f.id}" value="${f.units}" style="width:95px;" /></td>
+      <td class="num"><input type="number" class="inline-input" data-fund-nav="${f.fund_key}" value="${f.nav}" /></td>
+      <td class="num"><input type="number" class="inline-input" step="0.1" data-fund-yield="${f.fund_key}" value="${f.distYield}" style="width:65px;" />%</td>
+      <td class="num"><strong>${fmtYen(f.val)}</strong></td>
+      <td class="num">${fmtDiffHtml(f.diff, f.prevVal)}</td>
+    </tr>
+  `;
+  }).join("");
+
+  // JGB table
+  document.getElementById("jgbTableBody").innerHTML = m.jgbRows.map((lot) => `
+    <tr>
+      <td><strong>${lot.type}</strong></td>
+      <td>${lot.order_date}</td>
+      <td class="num"><input type="number" class="inline-input" step="100000" data-jgb-id="${lot.id}" data-jgb-field="amount" value="${lot.amount}" style="width:95px;" /></td>
+      <td class="num"><input type="number" class="inline-input" step="0.05" data-jgb-id="${lot.id}" data-jgb-field="rate" value="${lot.rate}" style="width:68px;" />%</td>
+      <td class="num"><strong>${fmtYen(lot.intAfter)}</strong></td>
+    </tr>
+  `).join("");
+
+  // Crypto editor
+  document.getElementById("cryptoEditorBox").innerHTML = `
+    <div class="form-row">
+      <label>保有ビットコイン口数 (BTC):</label>
+      <input type="number" step="0.001" id="inputBtcUnits" value="${m.btcUnits}" />
+    </div>
+    <div class="form-row">
+      <label>現在BTC価格 (円/BTC):</label>
+      <input type="number" step="10000" id="inputBtcPrice" value="${m.btcPrice}" />
+    </div>
+    <div class="form-row">
+      <span>現在評価額: <strong>${fmtYen(m.btcVal)}</strong> （前日比: ${fmtDiffHtml(m.btcDiff, m.btcPrevVal)}）</span>
+    </div>
+  `;
+}
+
+function renderDividendsTab(m) {
+  const oldNisaTotalDiv = m.oldNisa2022Div + m.oldNisa2023Div;
+  const taxSavedByNisa = (m.newNisaDiv + oldNisaTotalDiv) * TAX_RATE;
+
+  document.getElementById("dividendSummaryCards").innerHTML = `
+    <div class="div-stat-box">
+      <div class="lbl">年間受取総額（税引後手取り）</div>
+      <div class="val up">${fmtYen(m.totalAnnualIncomeAfterTax)}</div>
+      <div class="help-note">月平均: ${fmtYen(m.totalAnnualIncomeAfterTax / 12)}</div>
+    </div>
+    <div class="div-stat-box">
+      <div class="lbl">年間受取総額（税引前）</div>
+      <div class="val">${fmtYen(m.totalAnnualIncomePreTax)}</div>
+      <div class="help-note">NISA非課税メリット: +${fmtYen(taxSavedByNisa)}/年</div>
+    </div>
+    <div class="div-stat-box">
+      <div class="lbl">個別株・ETF配当（税引後）</div>
+      <div class="val">${fmtYen(m.stockDivAfterTax)}</div>
+      <div class="help-note">新NISA: ${fmtYen(m.newNisaDiv)} / 旧NISA: ${fmtYen(oldNisaTotalDiv)}</div>
+    </div>
+    <div class="div-stat-box">
+      <div class="lbl">高配当投信分配金＋国債利子（税引後）</div>
+      <div class="val">${fmtYen(m.fundDistAfterTax + m.jgbInterestAfter)}</div>
+      <div class="help-note">投信分配: ${fmtYen(m.fundDistAfterTax)} / 国債: ${fmtYen(m.jgbInterestAfter)}</div>
+    </div>
+  `;
+
+  drawDividendBarChart("dividendBreakdownCanvas", [
+    { label: "新NISA個別株(非課税)", pre: m.newNisaDiv, after: m.newNisaDiv, color: "#16a34a" },
+    { label: "旧NISA個別株(非課税)", pre: oldNisaTotalDiv, after: oldNisaTotalDiv, color: "#eab308" },
+    { label: "特定口座個別株(課税)", pre: m.taxableStockDivPre, after: m.taxableStockDivAfter, color: "#2563eb" },
+    { label: "楽天SCHD・SBI高配当", pre: m.fundDistPreTax, after: m.fundDistAfterTax, color: "#8b5cf6" },
+    { label: "個人向け国債利子", pre: m.jgbInterestPre, after: m.jgbInterestAfter, color: "#0ea5e9" }
+  ]);
+
+  const taxLoss2022 = m.oldNisa2022Div * TAX_RATE;
+  const taxLoss2023 = m.oldNisa2023Div * TAX_RATE;
+  document.getElementById("oldNisaScheduleBox").innerHTML = `
+    <p><strong>【旧NISA（一般NISA 5年間）非課税期限と課税転換スケジュール】</strong></p>
+    <ul style="padding-left:18px;margin-top:6px;">
+      <li><strong>2022年取得分（双日 100株）</strong>：2026年末で5年間の非課税期間満了 → 2027年より特定口座へ払出（年間配当 ${fmtYen(m.oldNisa2022Div)} に対し税金 <strong>-${fmtYen(taxLoss2022)}/年</strong> が発生、または新NISA成長投資枠へロールオーバー買直しも検討可）</li>
+      <li><strong>2023年取得分（伊藤忠 200株・丸紅 100株・三井住友FG 400株）</strong>：2027年末で満了 → 2028年より特定口座へ払出（年間配当 ${fmtYen(m.oldNisa2023Div)} に対し税金 <strong>-${fmtYen(taxLoss2023)}/年</strong> が発生）</li>
+    </ul>
+  `;
+
+  const mDiv = m.totalAnnualIncomeAfterTax / 12;
+  const pen = Number(appState.profile.pension_monthly) || 90000;
+  const jobMo = Number(appState.profile.job_monthly_takehome) || 170000;
+  const liv69 = Number(appState.profile.living_expense_monthly_until_69) || 200000;
+  const liv70Ann = Number(appState.profile.living_expense_annual_from_70_real) || 1800000;
+  const liv70Mo = liv70Ann / 12;
+  document.getElementById("cashflowStageComparison").innerHTML = `
+    <table class="data-table compact-table">
+      <thead>
+        <tr>
+          <th>ライフステージ</th>
+          <th class="num">月間生活費</th>
+          <th class="num">配当・利子(月換算)</th>
+          <th class="num">バイト/年金(月)</th>
+          <th class="num">月間収支(過不足)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>① 〜2027年4月（${appState.profile.current_age}歳 フルバイト中）</td>
+          <td class="num">${fmtYen(liv69)}</td>
+          <td class="num">${fmtYen(mDiv)}</td>
+          <td class="num">${fmtYen(jobMo)}</td>
+          <td class="num ${mDiv + jobMo - liv69 >= 0 ? "up" : "down"}"><strong>${fmtYen(mDiv + jobMo - liv69, true)}/月</strong></td>
+        </tr>
+        <tr>
+          <td>② 2027年5月〜59歳（無職・年金前）</td>
+          <td class="num">${fmtYen(liv69)}</td>
+          <td class="num">${fmtYen(mDiv)}</td>
+          <td class="num">0円</td>
+          <td class="num ${mDiv - liv69 >= 0 ? "up" : "down"}"><strong>${fmtYen(mDiv - liv69, true)}/月</strong></td>
+        </tr>
+        <tr>
+          <td>③ 60歳〜69歳（年金月${Math.round(pen / 10000)}万円受給）</td>
+          <td class="num">${fmtYen(liv69)}</td>
+          <td class="num">${fmtYen(mDiv)}</td>
+          <td class="num">${fmtYen(pen)}</td>
+          <td class="num ${mDiv + pen - liv69 >= 0 ? "up" : "down"}"><strong>${fmtYen(mDiv + pen - liv69, true)}/月</strong></td>
+        </tr>
+        <tr>
+          <td>④ 70歳〜100歳（生活費年${Math.round(liv70Ann / 10000)}万＝月${fmtMan(liv70Mo, 1)}）</td>
+          <td class="num">${fmtYen(liv70Mo)}</td>
+          <td class="num">${fmtYen(mDiv)}</td>
+          <td class="num">${fmtYen(pen)}</td>
+          <td class="num ${mDiv + pen - liv70Mo >= 0 ? "up" : "down"}"><strong>${fmtYen(mDiv + pen - liv70Mo, true)}/月</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  // Rolling 12-month dividend schedule & monthly bar chart
+  const monthlyCashflow = computeRolling12MonthDividends(appState, m);
+  const now = new Date();
+  const startLabel = `${now.getFullYear()}年${now.getMonth() + 1}月`;
+  const elStart = document.getElementById("monthlyDivCurrentStart");
+  if (elStart) elStart.textContent = startLabel;
+
+  const total12m = monthlyCashflow.reduce((acc, x) => acc + x.total, 0);
+  const avg12m = total12m / 12;
+  const elTot = document.getElementById("monthlyDiv12mTotal");
+  if (elTot) elTot.textContent = fmtYen(total12m);
+  const elAvg = document.getElementById("monthlyDiv12mAvg");
+  if (elAvg) elAvg.textContent = `${fmtYen(avg12m)}/月`;
+
+  drawMonthlyDividendsBarChart("monthlyDividendsCanvas", monthlyCashflow);
+
+  const tbodyMonth = document.getElementById("monthlyDividendsTableBody");
+  if (tbodyMonth) {
+    tbodyMonth.innerHTML = monthlyCashflow.map((s) => {
+      const topItems = s.items.slice(0, 4).map((it) => it.name).join("、");
+      const more = s.items.length > 4 ? ` 他${s.items.length - 4}件` : "";
+      const bg = s.isCurrent ? "background:#fffbeb;font-weight:600;" : (s.month === 6 || s.month === 12 ? "background:#f8fafc;" : "");
+      return `
+        <tr style="${bg}">
+          <td><strong>${s.label}</strong> ${s.isCurrent ? '<span class="nisa-pill nisa-old" style="padding:1px 6px;font-size:10px;">今月</span>' : ""}</td>
+          <td class="num"><strong>${fmtYen(s.total)}</strong></td>
+          <td class="num">${s.stocksTaxFree > 0 ? fmtYen(s.stocksTaxFree) : "-"}</td>
+          <td class="num">${s.stocksTaxable > 0 ? fmtYen(s.stocksTaxable) : "-"}</td>
+          <td class="num">${s.funds > 0 ? fmtYen(s.funds) : "-"}</td>
+          <td class="num">${s.jgb > 0 ? fmtYen(s.jgb) : "-"}</td>
+          <td style="font-size:12px;color:#475569;">${topItems ? topItems + more : "（受取予定なし）"}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // Detailed dividend table
+  const detailRows = m.stockRows.map((r) => {
+    const taxPaid = r.divPre - r.divAfter;
+    return `
+      <tr>
+        <td><strong>${r.ticker}</strong></td>
+        <td>${r.name}</td>
+        <td class="num">${r.newS > 0 ? `<span class="nisa-pill nisa-new">${r.newS}株</span>` : "-"}</td>
+        <td class="num">${r.oldS > 0 ? `<span class="nisa-pill nisa-old">${r.oldS}株 (${r.old_nisa_year})</span>` : "-"}</td>
+        <td class="num">${r.taxS > 0 ? `${r.taxS}株` : "-"}</td>
+        <td class="num">${r.dps}円 (${r.yieldPct.toFixed(2)}%)</td>
+        <td class="num">${fmtYen(r.divPre)}</td>
+        <td class="num down">-${fmtYen(taxPaid)}</td>
+        <td class="num"><strong>${fmtYen(r.divAfter)}</strong></td>
+        <td class="num">${fmtYen(r.divAfter / 12)}</td>
+      </tr>
+    `;
+  });
+
+  m.otherFundRows.filter((f) => f.distPre > 0).forEach((f) => {
+    const taxPaid = f.distPre - f.distAfter;
+    detailRows.push(`
+      <tr style="background:#f8fafc;">
+        <td><strong>投信分配</strong></td>
+        <td>${f.name}</td>
+        <td class="num">-</td>
+        <td class="num">-</td>
+        <td class="num">${f.units.toLocaleString()}口</td>
+        <td class="num">年${f.distYield.toFixed(2)}%</td>
+        <td class="num">${fmtYen(f.distPre)}</td>
+        <td class="num down">-${fmtYen(taxPaid)}</td>
+        <td class="num"><strong>${fmtYen(f.distAfter)}</strong></td>
+        <td class="num">${fmtYen(f.distAfter / 12)}</td>
+      </tr>
+    `);
+  });
+
+  detailRows.push(`
+    <tr style="background:#f0f9ff;">
+      <td><strong>個人国債</strong></td>
+      <td>個人向け国債（変動10年・固定5年 現在保有分）</td>
+      <td class="num">-</td>
+      <td class="num">-</td>
+      <td class="num">${fmtYen(m.jgbVal)}</td>
+      <td class="num">平均${m.jgbVal > 0 ? ((m.jgbInterestPre / m.jgbVal) * 100).toFixed(2) : 0}%</td>
+      <td class="num">${fmtYen(m.jgbInterestPre)}</td>
+      <td class="num down">-${fmtYen(m.jgbInterestPre - m.jgbInterestAfter)}</td>
+      <td class="num"><strong>${fmtYen(m.jgbInterestAfter)}</strong></td>
+      <td class="num">${fmtYen(m.jgbInterestAfter / 12)}</td>
+    </tr>
+  `);
+
+  document.getElementById("dividendDetailBody").innerHTML = detailRows.join("");
+  document.getElementById("dividendDetailFoot").innerHTML = `
+    <tr>
+      <td colspan="6">年間配当・分配金・国債利子 合計</td>
+      <td class="num">${fmtYen(m.totalAnnualIncomePreTax)}</td>
+      <td class="num down">-${fmtYen(m.totalAnnualIncomePreTax - m.totalAnnualIncomeAfterTax)}</td>
+      <td class="num">${fmtYen(m.totalAnnualIncomeAfterTax)}</td>
+      <td class="num">${fmtYen(m.totalAnnualIncomeAfterTax / 12)}</td>
+    </tr>
+  `;
+}
+
+function renderSimulationTab(m, sim) {
+  // Render Scenario Parameter boxes
+  const paramGrid = document.getElementById("scenarioParamsGrid");
+  paramGrid.innerHTML = Object.values(scenarioConfigs).map((sc) => `
+    <div class="scenario-box">
+      <h4>
+        <span><span class="badge ${sc.badgeClass}">${sc.label}</span> シナリオ前提</span>
+      </h4>
+      <div class="form-row">
+        <label>オルカン年率リターン(%)</label>
+        <input type="number" step="0.5" data-scen-key="${sc.key}" data-scen-field="orkanReturn" value="${sc.orkanReturn}" style="width:72px;" />
+      </div>
+      <div class="form-row">
+        <label>国内株・高配当 株価成長(%)</label>
+        <input type="number" step="0.5" data-scen-key="${sc.key}" data-scen-field="stockCapReturn" value="${sc.stockCapReturn}" style="width:72px;" />
+      </div>
+      <div class="form-row">
+        <label>年間増配率(%)</label>
+        <input type="number" step="0.5" data-scen-key="${sc.key}" data-scen-field="divGrowth" value="${sc.divGrowth}" style="width:72px;" />
+      </div>
+      <div class="form-row">
+        <label>インフレ率(物価上昇 %)</label>
+        <input type="number" step="0.2" data-scen-key="${sc.key}" data-scen-field="inflation" value="${sc.inflation}" style="width:72px;" />
+      </div>
+      <div class="form-row">
+        <label>退職初年度ショック(%)</label>
+        <input type="number" step="5" data-scen-key="${sc.key}" data-scen-field="initialShock" value="${sc.initialShock}" style="width:72px;" />
+      </div>
+    </div>
+  `).join("");
+
+  drawSimulationLineChart("simulationChartCanvas", sim);
+
+  const pAge = Number(appState.profile.pension_start_age) || 60;
+  const pMan = Math.round((Number(appState.profile.pension_monthly) || 90000) / 10000);
+  const lAge = Number(appState.profile.living_reduce_age) || 70;
+  const lMan = Math.round((Number(appState.profile.living_expense_annual_from_70_real) || 1800000) / 10000);
+  const th60 = document.getElementById("thMilestone60");
+  if (th60) th60.textContent = `${pAge}歳(年金月${pMan}万)`;
+  const th70 = document.getElementById("thMilestone70");
+  if (th70) th70.textContent = `${lAge}歳(生活費年${lMan}万へ)`;
+  const helpNote = document.getElementById("simConditionsHelpNote");
+  if (helpNote) {
+    helpNote.textContent = `2027年4月末までのバイト手取り（月${Math.round((appState.profile.job_monthly_takehome || 170000) / 10000)}万）、現金からの投資振替（オルカン・純金・個人国債計${Math.round((appState.jgb_plan?.target_total || 6000000) / 10000)}万まで）、${pAge}歳からの年金（月${pMan}万）、${lAge}歳からの生活費変更（実質年${lMan}万）、旧NISA課税転換をすべて織り込んでいます。`;
+  }
+
+  // Milestone table
+  const agesToPick = [51, 55, 60, 70, 80, 90, 100];
+  const milestoneBody = document.getElementById("simMilestoneBody");
+  milestoneBody.innerHTML = [sim.optimistic, sim.standard, sim.slightly_pessimistic, sim.pessimistic].map((sr) => {
+    const cells = agesToPick.map((ag) => {
+      const row = sr.years.find((y) => y.age === ag);
+      return `<td class="num"><strong>${row ? fmtMan(row.totalAssets, 0) : "---"}</strong></td>`;
+    }).join("");
+    const statusHtml = sr.depletedAge
+      ? `<span class="down">${sr.depletedAge}歳時点で資産枯渇</span>`
+      : `<span class="up">100歳まで資産維持（残 ${fmtMan(sr.years[sr.years.length - 1].totalAssets, 0)}）</span>`;
+    return `
+      <tr>
+        <td><span class="badge ${sr.scenario.badgeClass}">${sr.scenario.label}</span></td>
+        ${cells}
+        <td>${statusHtml}</td>
+      </tr>
+    `;
+  }).join("");
+
+  // Yearly table
+  const selKey = document.getElementById("selectDetailScenario")?.value || "standard";
+  const activeSim = sim[selKey] || sim.standard;
+  const yearlyBody = document.getElementById("simYearlyTableBody");
+
+  yearlyBody.innerHTML = activeSim.years.map((row, idx) => {
+    const optVal = sim.optimistic.years[idx].totalAssets;
+    const stdVal = sim.standard.years[idx].totalAssets;
+    const spessVal = sim.slightly_pessimistic.years[idx].totalAssets;
+    const pessVal = sim.pessimistic.years[idx].totalAssets;
+
+    return `
+      <tr>
+        <td><strong>${row.age}歳</strong> (${row.year}年)</td>
+        <td>${row.events || "-"}</td>
+        <td class="num">${fmtYen(row.workAndPension)}</td>
+        <td class="num up">${fmtYen(row.divAndInterest)}</td>
+        <td class="num">${fmtYen(row.livingExpense)}</td>
+        <td class="num ${row.netCashflow >= 0 ? "up" : "down"}">${fmtYen(row.netCashflow, true)}</td>
+        <td class="num">${fmtMan(row.cash, 0)}</td>
+        <td class="num">${fmtMan(row.jgb, 0)}</td>
+        <td class="num">${fmtMan(row.investments, 0)}</td>
+        <td class="num">
+          <span class="badge badge-opt">${fmtMan(optVal, 0)}</span>
+          <span class="badge badge-std">${fmtMan(stdVal, 0)}</span>
+          <span class="badge badge-spess">${fmtMan(spessVal, 0)}</span>
+          <span class="badge badge-pess">${fmtMan(pessVal, 0)}</span>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// Load sample files into paste boxes for easy inspection/editing
+async function populateSampleFilesText() {
+  try {
+    const res = await fetch("/api/sample-files");
+    const data = await res.json();
+    (data.samples || []).forEach((s) => {
+      if (s.name.endsWith(".json")) document.getElementById("pasteHoldingsJson").value = s.content;
+      else if (s.name.includes("orkan")) document.getElementById("pasteOrkanText").value = s.content;
+      else if (s.name.includes("nisa")) document.getElementById("pasteNisaText").value = s.content;
+      else if (s.name.includes("profile")) document.getElementById("pasteProfileText").value = s.content;
+    });
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function fetchViaAllOriginsJsonp(targetUrl, timeoutMs = 9000) {
+  return new Promise((resolve, reject) => {
+    const cbName = "__ao_cb_" + Math.random().toString(36).slice(2);
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("JSONP timeout"));
+    }, timeoutMs);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (data) => {
+      cleanup();
+      if (data && typeof data.contents === "string" && data.contents.length > 0) {
+        resolve(data.contents);
+      } else {
+        reject(new Error("Empty JSONP contents"));
+      }
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("JSONP script error"));
+    };
+
+    script.src = "https://api.allorigins.win/get?url=" + encodeURIComponent(targetUrl) + "&callback=" + cbName + "&_=" + Date.now();
+    document.head.appendChild(script);
+  });
+}
+
+async function fetchWithCorsFallback(targetUrl, timeoutMs = 8000) {
+  const proxies = [
+    (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+    (u) => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u),
+    (u) => "https://corsproxy.io/?" + encodeURIComponent(u)
+  ];
+  for (const makeProxyUrl of proxies) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(makeProxyUrl(targetUrl), {
+        signal: controller.signal,
+        cache: "no-store"
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const text = await res.text();
+        if (text && text.length > 10) return text;
+      }
+    } catch (e) {
+      clearTimeout(timer);
+    }
+  }
+  // Fallback to JSONP (<script> tag) which works even on iOS file:// origins where fetch() CORS is restricted
+  return await fetchViaAllOriginsJsonp(targetUrl, timeoutMs);
+}
+
+async function fetchYahooChartClientSide(ticker) {
+  const url = "https://query1.finance.yahoo.com/v8/finance/chart/" + ticker + "?interval=1d&range=10d&includePrePost=false";
+  const txt = await fetchWithCorsFallback(url, 8000);
+  const data = JSON.parse(txt);
+  const result = data.chart.result[0];
+  const meta = result.meta || {};
+  const timestamps = result.timestamp || [];
+  const rawCloses = (result.indicators?.quote || [{}])[0].close || [];
+
+  const validBars = [];
+  for (let i = 0; i < timestamps.length; i++) {
+    const c = rawCloses[i];
+    if (c !== null && c !== undefined) {
+      const d = new Date(timestamps[i] * 1000);
+      const jstString = new Date(d.getTime() + (9 * 60 - d.getTimezoneOffset()) * 60000).toISOString().slice(0, 10);
+      validBars.push({ date: jstString, close: Math.round(Number(c) * 100) / 100 });
+    }
+  }
+
+  // During trading hours: regularMarketPrice is the live price (現在値)
+  // After session close: regularMarketPrice is the official session close (終値)
+  const regPrice = (meta.regularMarketPrice !== undefined && meta.regularMarketPrice !== null)
+    ? Math.round(Number(meta.regularMarketPrice) * 100) / 100
+    : null;
+
+  const now = new Date();
+  const nowJst = new Date(now.getTime() + (9 * 60 - now.getTimezoneOffset()) * 60000).toISOString().slice(0, 10);
+  let regDate = nowJst;
+  if (meta.regularMarketTime) {
+    const rmd = new Date(meta.regularMarketTime * 1000);
+    regDate = new Date(rmd.getTime() + (9 * 60 - rmd.getTimezoneOffset()) * 60000).toISOString().slice(0, 10);
+  }
+
+  let price = regPrice;
+  let prev_close = regPrice;
+
+  if (validBars.length === 0) {
+    price = regPrice;
+    prev_close = regPrice;
+  } else if (validBars.length === 1) {
+    price = regPrice !== null ? regPrice : validBars[0].close;
+    prev_close = validBars[0].close;
+  } else {
+    const lastBar = validBars[validBars.length - 1];
+    const isToday = (lastBar.date === regDate || lastBar.date === nowJst);
+    if (isToday) {
+      price = regPrice !== null ? regPrice : lastBar.close;
+      prev_close = validBars[validBars.length - 2].close;
+    } else {
+      price = regPrice !== null ? regPrice : lastBar.close;
+      prev_close = lastBar.close;
+    }
+  }
+
+  return { ticker, price, prev_close, trade_date: regDate };
+}
+
+async function fetchFundNavClientSide(fundKey, code) {
+  // 1. Primary: Minkabu (faster official update & no HTTP 500)
+  try {
+    const mUrl = "https://itf.minkabu.jp/fund/" + code;
+    const mHtml = await fetchWithCorsFallback(mUrl, 8000);
+    const mNav = mHtml.match(/基準価額([0-9,]+)円、前日比([+-]?[0-9,]+)/);
+    const mDate = mHtml.match(/基準価額[（(](\d{1,2}\/\d{1,2})[）)]/);
+    if (mNav) {
+      const nav = parseFloat(mNav[1].replace(/,/g, ""));
+      const diff = parseFloat(mNav[2].replace(/,/g, "")) || 0;
+      if (nav >= 5000 && nav <= 150000 && Math.abs(diff) <= nav * 0.15) {
+        return { fundKey, nav, prev_nav: nav - diff, as_of_date: mDate ? mDate[1] : null };
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback: Yahoo! Finance JP
+  const url = "https://finance.yahoo.co.jp/quote/" + code;
+  const html = await fetchWithCorsFallback(url, 8000);
+  
+  // 1. Price: CommonPriceBoard__price or StyledNumber__value before PriceChangeLabel
+  const mPrice = html.match(/_CommonPriceBoard__price[a-zA-Z0-9_-]*"[^>]*>[\s\S]*?<span[^>]*class="[^"]*_StyledNumber__value[a-zA-Z0-9_-]*"[^>]*>([0-9,]+)<\/span>/i)
+    || html.match(/<span[^>]*class="[^"]*_StyledNumber__value[a-zA-Z0-9_-]*"[^>]*>([0-9,]+)<\/span>[\s\S]{1,500}?PriceChangeLabel/i);
+
+  // 2. Diff: PriceChangeLabel__primary
+  const mDiff = html.match(/_PriceChangeLabel__primary[a-zA-Z0-9_-]*"[^>]*>[\s\S]*?<span[^>]*class="[^"]*_StyledNumber__value[a-zA-Z0-9_-]*"[^>]*>([+-]?[0-9,]+)<\/span>/i);
+
+  // 3. As of date
+  const mDate = html.match(/<time>([0-9\/]+)<\/time>/i);
+  const as_of_date = mDate ? mDate[1] : null;
+
+  if (mPrice) {
+    const nav = parseFloat(mPrice[1].replace(/,/g, ""));
+    const diff = mDiff ? parseFloat(mDiff[1].replace(/,/g, "")) : 0;
+    if (nav >= 5000 && nav <= 150000) {
+      return { fundKey, nav, prev_nav: nav - diff, as_of_date };
+    }
+  }
+  throw new Error("Fund NAV parse failed");
+}
+
+function getGasProxyUrl() {
+  try {
+    const fromState = appState && appState.gas_proxy_url ? String(appState.gas_proxy_url).trim() : "";
+    if (fromState) return fromState;
+    const fromLs = localStorage.getItem("asset_sim_gas_proxy_url") || "";
+    if (fromLs.trim()) return fromLs.trim();
+    const fromInit = window.__INITIAL_STATE__ && window.__INITIAL_STATE__.gas_proxy_url
+      ? String(window.__INITIAL_STATE__.gas_proxy_url).trim()
+      : "";
+    return fromInit;
+  } catch (e) {
+    return (appState && appState.gas_proxy_url) ? String(appState.gas_proxy_url).trim() : "";
+  }
+}
+
+function fetchGasViaJsonp(baseUrl, timeoutMs = 25000) {
+  return new Promise((resolve, reject) => {
+    const cbName = "__gasPriceCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+    const script = document.createElement("script");
+    let finished = false;
+    const cleanup = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("GAS JSONP timeout"));
+    }, timeoutMs);
+    window[cbName] = (data) => {
+      cleanup();
+      if (data && data.ok) resolve(data);
+      else reject(new Error("GAS JSONP invalid payload"));
+    };
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("GAS JSONP script error"));
+    };
+    const sep = baseUrl.includes("?") ? "&" : "?";
+    script.src = `${baseUrl}${sep}callback=${cbName}`;
+    document.head.appendChild(script);
+  });
+}
+
+async function fetchPricesViaGas(gasUrl, btn) {
+  const tickers = (appState.holdings || []).map((h) => h.ticker).filter(Boolean).join(",");
+  const funds = Object.entries(appState.fund_prices || {})
+    .map(([k, v]) => `${k}:${v.code}`)
+    .join(",");
+
+  if (btn) btn.textContent = "⏳ GAS専用サーバーから全銘柄を一括取得中...";
+
+  let data = null;
+
+  // 0. If running directly inside Google Apps Script Web App, use google.script.run (zero CORS, fastest!)
+  if (typeof google !== "undefined" && google.script && google.script.run) {
+    try {
+      data = await new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler((res) => resolve(res))
+          .withFailureHandler((err) => reject(err))
+          .getPricesForWebApp(tickers, funds);
+      });
+    } catch (e) {
+      data = null;
+    }
+  }
+
+  if (!data && gasUrl) {
+    const sep = gasUrl.includes("?") ? "&" : "?";
+    const reqUrl = `${gasUrl}${sep}action=prices&tickers=${encodeURIComponent(tickers)}&funds=${encodeURIComponent(funds)}&_=${Date.now()}`;
+    // 1. Try standard fetch first (works on Safari/HTTPS/localhost)
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 25000);
+      const res = await fetch(reqUrl, { redirect: "follow", cache: "no-store", signal: ctrl.signal });
+      clearTimeout(t);
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.ok) data = json;
+      }
+    } catch (e) {
+      // Fall back to JSONP for iOS file:// or restricted origins
+    }
+
+    if (!data) {
+      data = await fetchGasViaJsonp(reqUrl, 25000);
+    }
+  }
+
+  if (!data || !data.ok) {
+    throw new Error("GAS returned empty or invalid payload");
+  }
+
+  let updatedStocks = 0;
+  let updatedFunds = 0;
+  let btcUpdated = false;
+
+  if (data.stocks) {
+    for (const h of appState.holdings || []) {
+      const r = data.stocks[h.ticker];
+      if (r && r.price !== null && r.price !== undefined) {
+        h.price = Number(r.price);
+        h.prev_close = (r.prev_close !== null && r.prev_close !== undefined) ? Number(r.prev_close) : Number(r.price);
+        updatedStocks++;
+      }
+    }
+  }
+
+  if (data.market_date) {
+    appState.market_date = data.market_date;
+  }
+
+  const fetchedFundKeys = new Set();
+  if (data.funds) {
+    for (const [fkey, finfo] of Object.entries(appState.fund_prices || {})) {
+      const r = data.funds[fkey];
+      if (r && r.nav) {
+        finfo.nav = Number(r.nav);
+        finfo.prev_nav = Number(r.prev_nav || r.nav);
+        if (r.as_of_date) finfo.as_of_date = r.as_of_date;
+        fetchedFundKeys.add(fkey);
+        updatedFunds++;
+      }
+    }
+  }
+
+  // Supplement any missing funds client-side (not just when updatedFunds === 0)
+  const missingFundEntries = Object.entries(appState.fund_prices || {}).filter(([fkey]) => !fetchedFundKeys.has(fkey));
+  if (missingFundEntries.length > 0) {
+    if (btn) btn.textContent = `⏳ 未取得の投資信託${missingFundEntries.length}本を補完取得中...`;
+    await Promise.all(
+      missingFundEntries.map(async ([fkey, finfo]) => {
+        try {
+          const r = await fetchFundNavClientSide(fkey, finfo.code);
+          if (r && r.nav) {
+            finfo.nav = r.nav;
+            finfo.prev_nav = r.prev_nav;
+            if (r.as_of_date) finfo.as_of_date = r.as_of_date;
+            updatedFunds++;
+          }
+        } catch (e) {}
+      })
+    );
+  }
+
+  if (data.btc && data.btc.price) {
+    appState.crypto.btc_price_jpy = Math.round(Number(data.btc.price));
+    appState.crypto.btc_prev_price_jpy = Math.round(Number(data.btc.prev_close || data.btc.price));
+    btcUpdated = true;
+  }
+
+  const fetchedAt = data.fetched_at || (() => {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  })();
+  appState.last_price_fetch = `${fetchedAt} (GAS直接取得)`;
+
+  await persistStateToServer(true);
+  renderAll();
+  return {
+    updated_stocks: updatedStocks,
+    updated_funds: updatedFunds,
+    btc_updated: btcUpdated,
+    mode: "GAS専用中継"
+  };
+}
+
+async function fetchPricesClientSide(btn) {
+  // 0. If running inside Google Apps Script Web App, call GAS server directly with zero wait
+  if (typeof google !== "undefined" && google.script && google.script.run) {
+    try {
+      const gasRes = await fetchPricesViaGas(getGasProxyUrl(), btn);
+      if (gasRes && (gasRes.updated_stocks > 0 || gasRes.updated_funds > 0 || gasRes.btc_updated)) {
+        return gasRes;
+      }
+    } catch (e) {
+      console.warn("Direct GAS web app fetch failed:", e);
+    }
+  }
+
+  // 1. First try server API via current origin, relative path, or LAN
+  const serverEndpoints = [];
+  if (window.location && window.location.origin && window.location.origin.startsWith("http")) {
+    serverEndpoints.push(window.location.origin + "/api/fetch-prices");
+  }
+  serverEndpoints.push("/api/fetch-prices");
+  serverEndpoints.push("http://localhost:8080/api/fetch-prices");
+  serverEndpoints.push("http://127.0.0.1:8080/api/fetch-prices");
+
+  for (const ep of serverEndpoints) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 3500);
+      const lanRes = await fetch(ep, {
+        method: "POST",
+        signal: ctrl.signal
+      });
+      clearTimeout(t);
+      if (lanRes.ok) {
+        const lanData = await lanRes.json();
+        if (lanData.ok && lanData.state) {
+          appState = lanData.state;
+          appHistory = lanData.history || [];
+          await persistStateToServer(true);
+          renderAll();
+          return {
+            updated_stocks: lanData.summary?.updated_stocks || 37,
+            updated_funds: lanData.summary?.updated_funds || 5,
+            btc_updated: !!lanData.summary?.btc_updated,
+            mode: "サーバー連携"
+          };
+        }
+      }
+    } catch (e) {
+      // Continue to next endpoint or fallback
+    }
+  }
+
+  // 1.5. Next try dedicated Google Apps Script (GAS) proxy if configured
+  const gasUrl = getGasProxyUrl();
+  if (gasUrl) {
+    try {
+      const gasRes = await fetchPricesViaGas(gasUrl, btn);
+      if (gasRes && (gasRes.updated_stocks > 0 || gasRes.updated_funds > 0)) {
+        return gasRes;
+      }
+    } catch (e) {
+      console.warn("GAS fetch failed, falling back to public proxies:", e);
+    }
+  }
+
+  let updatedStocks = 0;
+  let updatedFunds = 0;
+  let btcUpdated = false;
+
+  // 2. Fetch BTC/JPY directly from CoinGecko (CORS-enabled) or Yahoo
+  try {
+    const cgRes = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=jpy&include_24hr_change=true");
+    if (cgRes.ok) {
+      const cg = await cgRes.json();
+      if (cg?.bitcoin?.jpy) {
+        const curBtc = Math.round(cg.bitcoin.jpy);
+        const chgPct = Number(cg.bitcoin.jpy_24h_change) || 0;
+        const prevBtc = Math.round(curBtc / (1 + chgPct / 100));
+        appState.crypto.btc_price_jpy = curBtc;
+        appState.crypto.btc_prev_price_jpy = prevBtc;
+        btcUpdated = true;
+      }
+    }
+  } catch (e) {}
+
+  // 3. Fetch Stocks in batches of 5 to avoid proxy rate limits
+  const holdings = appState.holdings || [];
+  let latestTradeDate = null;
+  const batchSize = 5;
+  for (let i = 0; i < holdings.length; i += batchSize) {
+    const batch = holdings.slice(i, i + batchSize);
+    btn.textContent = `⏳ 株価取得中... (${Math.min(i + batchSize, holdings.length)}/${holdings.length}銘柄)`;
+    await Promise.all(
+      batch.map(async (h) => {
+        try {
+          const r = await fetchYahooChartClientSide(h.ticker);
+          if (r.price) {
+            h.price = r.price;
+            h.prev_close = r.prev_close || r.price;
+            if (r.trade_date && (!latestTradeDate || r.trade_date > latestTradeDate)) {
+              latestTradeDate = r.trade_date;
+            }
+            updatedStocks++;
+          }
+        } catch (e) {}
+      })
+    );
+  }
+  if (latestTradeDate) {
+    appState.market_date = latestTradeDate.slice(5).replace("-", "/");
+  }
+
+  // 4. Fetch 5 Investment Trusts
+  const fundEntries = Object.entries(appState.fund_prices || {});
+  btn.textContent = `⏳ 投資信託の基準価額を取得中...`;
+  await Promise.all(
+    fundEntries.map(async ([fkey, finfo]) => {
+      try {
+        const r = await fetchFundNavClientSide(fkey, finfo.code);
+        if (r.nav) {
+          finfo.nav = r.nav;
+          finfo.prev_nav = r.prev_nav;
+          if (r.as_of_date) finfo.as_of_date = r.as_of_date;
+          updatedFunds++;
+        }
+      } catch (e) {}
+    })
+  );
+
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  appState.last_price_fetch = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} (iPhone単体取得)`;
+  await persistStateToServer(true);
+  renderAll();
+  return { updated_stocks: updatedStocks, updated_funds: updatedFunds, btc_updated: btcUpdated, mode: "iPhone直接通信" };
+}
+
+function applyNisaRulesClientSide(holdings, nisaRules) {
+  const oldMap = (nisaRules && nisaRules.old_nisa) || {};
+  const newMap = (nisaRules && nisaRules.new_nisa) || {};
+  return holdings.map((h) => {
+    const ticker = h.ticker;
+    const totalShares = Number(h.shares) || 0;
+    const newS = Math.min(totalShares, Number(newMap[ticker] || 0));
+    const oldInfo = oldMap[ticker] || { shares: 0, year: null };
+    const oldS = Math.min(Math.max(0, totalShares - newS), Number(oldInfo.shares || 0));
+    const taxS = Math.max(0, totalShares - newS - oldS);
+    h.new_nisa_shares = Math.round(newS);
+    h.old_nisa_shares = Math.round(oldS);
+    h.old_nisa_year = oldS > 0 ? oldInfo.year : null;
+    h.taxable_shares = Math.round(taxS);
+    if (newS > 0 && taxS > 0) h.priority_account_label = `新NISA(${h.new_nisa_shares})・特定(${h.taxable_shares})`;
+    else if (newS > 0) h.priority_account_label = `新NISA(${h.new_nisa_shares})`;
+    else if (oldS > 0 && taxS > 0) h.priority_account_label = `旧NISA[${oldInfo.year}](${h.old_nisa_shares})・特定(${h.taxable_shares})`;
+    else if (oldS > 0) h.priority_account_label = `旧NISA[${oldInfo.year}](${h.old_nisa_shares})`;
+    else h.priority_account_label = `特定課税(${h.taxable_shares})`;
+    return h;
+  });
+}
+
+function parseImportedFilesClientSide(filesList, state) {
+  const changes = [];
+  const toHalfWidth = (s) =>
+    s.replace(/[０-９，．－]/g, (ch) =>
+      String.fromCharCode(
+        ch === "，" ? 44 : ch === "．" ? 46 : ch === "－" ? 45 : ch.charCodeAt(0) - 0xfee0
+      )
+    );
+
+  for (const fitem of filesList) {
+    const fname = fitem.name || "input";
+    const content = (fitem.content || "").trim();
+    if (!content) continue;
+
+    // 1. JSON check
+    const jsonMatch = content.match(/(\{\s*"format"\s*:\s*"holding-assets-live"[\s\S]*\})/);
+    if (content.startsWith("{") || jsonMatch) {
+      try {
+        const jStr = content.startsWith("{") ? content : jsonMatch[1];
+        const jData = JSON.parse(jStr);
+        // 1a. Full simulator backup JSON ({ state, history } or full state object)
+        const fullState = (jData.state && Array.isArray(jData.state.holdings))
+          ? jData.state
+          : ((jData.cash_jpy !== undefined && Array.isArray(jData.holdings) && jData.fund_prices) ? jData : null);
+        if (fullState) {
+          const prevGasUrl = state.gas_proxy_url || "";
+          Object.assign(state, fullState);
+          if (!state.gas_proxy_url && prevGasUrl) state.gas_proxy_url = prevGasUrl;
+          if (Array.isArray(jData.history)) {
+            appHistory = mergeHistories(appHistory, jData.history);
+            try { localStorage.setItem("asset_sim_standalone_history", JSON.stringify(appHistory)); } catch (e) {}
+          }
+          changes.push(`[${fname}] バックアップデータ（全${(state.holdings || []).length}銘柄・投信・国債・現金・履歴）を丸ごと復元しました！`);
+          continue;
+        }
+        if (jData.format === "holding-assets-live" || Array.isArray(jData.holdings)) {
+          const existingMap = {};
+          (state.holdings || []).forEach((h) => (existingMap[h.ticker] = h));
+          const newHoldings = jData.holdings.map((item) => {
+            const t = item.ticker;
+            const oldH = existingMap[t] || {};
+            const avg = Number(item.average_cost) || 0;
+            return {
+              ticker: t,
+              name: item.name,
+              shares: Math.round(Number(item.shares) || 0),
+              average_cost: avg,
+              account_type: item.account_type || "課税",
+              price: oldH.price ?? avg,
+              prev_close: oldH.prev_close ?? oldH.price ?? avg,
+              dps: oldH.dps ?? 50,
+              include_in_total: item.include_in_total !== false
+            };
+          });
+          state.holdings = applyNisaRulesClientSide(newHoldings, state.nisa_rules);
+          changes.push(`[${fname}] 個別株・ETF保有データ（${newHoldings.length}銘柄）を取り込みました`);
+        }
+      } catch (e) {
+        changes.push(`[${fname}] JSON解析警告: ${e.message}`);
+      }
+    }
+
+    const norm = toHalfWidth(content);
+
+    // 2. Orkan check
+    if (norm.includes("オルカン保有数") || norm.includes("積立NISA分") || norm.includes("IDECO課税分")) {
+      const orkanPats = [
+        ["sbi_tax", /SBI証券\s+課税分\s*([0-9,]+)\s*口/],
+        ["sbi_growth_nisa", /成長NISA分\s*([0-9,]+)\s*口/],
+        ["sbi_tsumitate_nisa", /積立NISA分\s*([0-9,]+)\s*口/],
+        ["rakuten_tax", /楽天証券\s+課税分\s*([0-9,]+)\s*口/],
+        ["rakuten_ideco", /IDECO課税分\s*([0-9,]+)\s*口/],
+        ["paypay_tax", /PAY\s*PAY証券\s+課税分\s*([0-9,]+)\s*口/],
+        ["connect_tax", /コネクト証券\s+課税分\s*([0-9,]+)\s*口/],
+        ["au_tax", /AUカブコム証券\s+課税分\s*([0-9,]+)\s*口/],
+        ["matsui_old_nisa", /松井証券\s+旧NISA分\s*([0-9,]+)\s*口/],
+        ["matsui_tax", /松井証券[\s\S]{1,60}?課税分\s*([0-9,]+)\s*口/],
+        ["monex_tax", /マネックス証券\s+課税分\s*([0-9,]+)\s*口/]
+      ];
+      let cnt = 0;
+      for (const [id, pat] of orkanPats) {
+        const m = norm.match(pat);
+        if (m) {
+          const acc = state.orkan_accounts.find((a) => a.id === id);
+          if (acc) {
+            acc.units = parseInt(m[1].replace(/,/g, ""), 10);
+            cnt++;
+          }
+        }
+      }
+      const dedPats = [
+        ["SBI", /決算前金額\s+SBI\s*([+-]?[0-9,]+)\s*円/],
+        ["楽天", /決算前金額\s+楽天\s*([+-]?[0-9,]+)\s*円/],
+        ["PayPay", /決算前金額\s+PAY\s*PAY\s*([+-]?[0-9,]+)\s*円/],
+        ["コネクト", /決算前金額\s+コネクト\s*([+-]?[0-9,]+)\s*円/],
+        ["auカブコム", /決算前金額\s+AUカブコム\s*([+-]?[0-9,]+)\s*円/],
+        ["松井", /決算前金額\s+松井\s*([+-]?[0-9,]+)\s*円/],
+        ["マネックス", /決算前金額\s+マネックス\s*([+-]?[0-9,]+)\s*円/]
+      ];
+      for (const [k, pat] of dedPats) {
+        const m = norm.match(pat);
+        if (m) state.unsettled_deductions[k] = parseInt(m[1].replace(/,/g, ""), 10);
+      }
+      changes.push(`[${fname}] オルカン保有口数（${cnt}区分）と決算前金額を反映しました`);
+    }
+
+    // 2.5. NISA breakdown check (client-side parity with server.py)
+    if (norm.includes("新NISA保有株数") || norm.includes("旧NISA各株数")) {
+      const nameToTicker = {
+        "双日": "2768.T",
+        "丸紅": "8002.T",
+        "三井住友": "8316.T",
+        "伊藤忠": "8001.T",
+        "王子": "3861.T",
+        "ホンダ": "7267.T",
+        "JT": "2914.T",
+        "アステラス": "4503.T",
+        "三菱HCキャピタル": "8593.T",
+        "中部電力": "9502.T",
+        "第一ライフグループ": "8750.T",
+        "第一生命": "8750.T",
+        "武田薬品": "4502.T",
+        "信越化学": "4063.T",
+        "NTT": "9432.T",
+        "435A": "435A.T"
+      };
+      if (!state.nisa_rules) state.nisa_rules = { old_nisa: {}, new_nisa: {} };
+      const mOldSec = norm.match(/旧NISA各株数は([\s\S]*?)(?:以下が新NISA|$)/);
+      const mNewSec = norm.match(/新NISA保有株数です([\s\S]*)/);
+      for (const [kw, ticker] of Object.entries(nameToTicker)) {
+        const mYr = norm.match(new RegExp(`${kw}\\s*(202[0-9])年`));
+        if (mYr && state.nisa_rules.old_nisa[ticker]) {
+          state.nisa_rules.old_nisa[ticker].year = parseInt(mYr[1], 10);
+        }
+        if (mOldSec) {
+          const mSh = mOldSec[1].match(new RegExp(`${kw}\\s*([0-9,]+)`));
+          if (mSh) {
+            if (!state.nisa_rules.old_nisa[ticker]) {
+              state.nisa_rules.old_nisa[ticker] = { shares: parseInt(mSh[1].replace(/,/g, ""), 10), year: 2023 };
+            } else {
+              state.nisa_rules.old_nisa[ticker].shares = parseInt(mSh[1].replace(/,/g, ""), 10);
+            }
+          }
+        }
+        if (mNewSec) {
+          const mNsh = mNewSec[1].match(new RegExp(`${kw}\\s*([0-9,]+)`));
+          if (mNsh) {
+            state.nisa_rules.new_nisa[ticker] = parseInt(mNsh[1].replace(/,/g, ""), 10);
+          }
+        }
+      }
+      state.holdings = applyNisaRulesClientSide(state.holdings, state.nisa_rules);
+      changes.push(`[${fname}] 新NISA・旧NISA・特定口座の優先内訳ルールを反映しました`);
+    }
+
+    // 3. Profile / Cash / Other Funds / Life Plan check
+    if (norm.includes("保有現金") || norm.includes("楽天SCHD") || norm.includes("ビットコイン") || norm.includes("生活費") || norm.includes("年金")) {
+      const details = [];
+      const mCash = norm.match(/保有現金\s*([0-9,]+(?:\.[0-9]+)?)\s*万円/);
+      if (mCash) {
+        state.cash_jpy = Math.round(parseFloat(mCash[1].replace(/,/g, "")) * 10000);
+        details.push(`現金${mCash[1]}万円`);
+      }
+      const mSchd = norm.match(/楽天SCHD\s*([0-9,]+)\s*口/);
+      if (mSchd) {
+        const f = state.other_funds.find((x) => x.id === "rakuten_schd");
+        if (f) {
+          f.units = parseInt(mSchd[1].replace(/,/g, ""), 10);
+          details.push(`楽天SCHD ${f.units.toLocaleString()}口`);
+        }
+      }
+      const mGold = norm.match(/ゴールドファンド[^0-9\n]*([0-9,]+)\s*口/);
+      if (mGold) {
+        const f = state.other_funds.find((x) => x.id === "matsui_gold");
+        if (f) {
+          f.units = parseInt(mGold[1].replace(/,/g, ""), 10);
+          details.push(`純金投信 ${f.units.toLocaleString()}口`);
+        }
+      }
+      const mSbiJp = norm.match(/SBI日本高配当[^\n]*?(?:決算型投信|投信|ファンド)\s*([0-9,]+)\s*口/);
+      if (mSbiJp) {
+        const f = state.other_funds.find((x) => x.id === "sbi_jp_high_div");
+        if (f) {
+          f.units = parseInt(mSbiJp[1].replace(/,/g, ""), 10);
+          details.push(`SBI日本高配当 ${f.units.toLocaleString()}口`);
+        }
+      }
+      const mBtc = norm.match(/ビットコイン\s*([0-9.]+)\s*(?:口|BTC)/);
+      if (mBtc) {
+        state.crypto.btc_units = parseFloat(mBtc[1]);
+        details.push(`BTC ${state.crypto.btc_units}口`);
+      }
+      const mAge = norm.match(/([0-9]{2})歳です/);
+      if (mAge) {
+        state.profile.current_age = parseInt(mAge[1], 10);
+        details.push(`現在年齢${state.profile.current_age}歳`);
+      }
+      const mJob = norm.match(/(20[0-9]{2})年\s*([0-9]{1,2})月末まで[^\n]*?手取り\s*([0-9,]+(?:\.[0-9]+)?)\s*万/);
+      if (mJob) {
+        state.profile.job_end_year = parseInt(mJob[1], 10);
+        state.profile.job_end_month = parseInt(mJob[2], 10);
+        state.profile.job_monthly_takehome = Math.round(parseFloat(mJob[3].replace(/,/g, "")) * 10000);
+        details.push(`バイト手取り月${mJob[3]}万`);
+      }
+      const mPen = norm.match(/年金[^\n]*?([0-9]{2})歳[^\n]*?([0-9,]+(?:\.[0-9]+)?)\s*万/) || norm.match(/([0-9]{2})歳(?:から|で)[^\n]*?年金[^\n]*?([0-9,]+(?:\.[0-9]+)?)\s*万/);
+      if (mPen) {
+        state.profile.pension_start_age = parseInt(mPen[1], 10);
+        state.profile.pension_monthly = Math.round(parseFloat(mPen[2].replace(/,/g, "")) * 10000);
+        details.push(`年金(${state.profile.pension_start_age}歳〜月${mPen[2]}万)`);
+      }
+      for (const sent of norm.split(/[。\n]+/)) {
+        if (sent.includes("生活費")) {
+          const mAgeLiv = sent.match(/([6-9][0-9])歳/);
+          const mAmtLiv = sent.match(/(月|年)?\s*(?:約)?\s*([0-9,]+(?:\.[0-9]+)?)\s*万/);
+          if (mAgeLiv && mAmtLiv) {
+            const ageVal = parseInt(mAgeLiv[1], 10);
+            let amtMan = parseFloat(mAmtLiv[2].replace(/,/g, ""));
+            if (mAmtLiv[1] === "月") amtMan *= 12;
+            state.profile.living_reduce_age = ageVal;
+            state.profile.living_expense_annual_from_70_real = Math.round(amtMan * 10000);
+            details.push(`${ageVal}歳から生活費年${amtMan}万円`);
+          } else if (!mAgeLiv && mAmtLiv) {
+            let amtMan = parseFloat(mAmtLiv[2].replace(/,/g, ""));
+            if (mAmtLiv[1] === "年") amtMan /= 12;
+            state.profile.living_expense_monthly_until_69 = Math.round(amtMan * 10000);
+            details.push(`生活費月${amtMan}万円`);
+          }
+        }
+      }
+      const mJgbPlan = norm.match(/毎月\s*([0-9,]+(?:\.[0-9]+)?)\s*万[^\n]*?合計\s*([0-9,]+(?:\.[0-9]+)?)\s*万/);
+      if (mJgbPlan) {
+        state.jgb_plan.monthly_purchase = Math.round(parseFloat(mJgbPlan[1].replace(/,/g, "")) * 10000);
+        state.jgb_plan.target_total = Math.round(parseFloat(mJgbPlan[2].replace(/,/g, "")) * 10000);
+        details.push(`国債買増(月${mJgbPlan[1]}万・計${mJgbPlan[2]}万迄)`);
+      }
+      const jgbMatches = [...norm.matchAll(/個人(?:向け)?国債\s*(10|5)年を\s*([0-9,]+(?:\.[0-9]+)?)\s*万(?:円)?[。.\s]*(?:(20[0-9]{2})年\s*([0-9]{1,2})月\s*([0-9]{1,2})日)?/g)];
+      if (jgbMatches.length > 0) {
+        const oldLots = state.jgb_lots || [];
+        const newLots = jgbMatches.map((m, idxLot) => {
+          const yrs = m[1];
+          const amtVal = Math.round(parseFloat(m[2].replace(/,/g, "")) * 10000);
+          const odate = m[3] && m[4] && m[5] ? `${m[3]}-${String(m[4]).padStart(2, "0")}-${String(m[5]).padStart(2, "0")}` : `2026-0${idxLot + 1}-01`;
+          const btype = `個人向け国債 ${yrs === "10" ? "変動10年" : "固定5年"}`;
+          const defaultRate = oldLots[idxLot]?.rate ?? (yrs === "10" ? 0.70 : 0.62);
+          return { id: `jgb_${idxLot + 1}`, type: btype, amount: amtVal, order_date: odate, rate: defaultRate };
+        });
+        state.jgb_lots = newLots;
+        const totMan = Math.round(newLots.reduce((s, x) => s + x.amount, 0) / 10000);
+        details.push(`個人国債${newLots.length}件(計${totMan}万円)`);
+      }
+      changes.push(`[${fname}] 反映項目: ${details.join(", ") || "ライフプラン条件"}`);
+    }
+  }
+  return changes;
+}
+
+async function readFileSmartEncoding(file) {
+  const buf = await file.arrayBuffer();
+  let text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+  if (text.includes("\uFFFD")) {
+    try {
+      text = new TextDecoder("shift-jis", { fatal: false }).decode(buf);
+    } catch (e) {}
+  }
+  return text;
+}
+
+async function handleFilesImport(fileObjects) {
+  // Snapshot FileList immediately before input.value is cleared or async awaits run (fixes iOS Safari returning only 1 file)
+  const filesList = Array.from(fileObjects || []);
+  const payloadFiles = [];
+  for (const f of filesList) {
+    const text = await readFileSmartEncoding(f);
+    payloadFiles.push({ name: f.name, content: text });
+  }
+  if (payloadFiles.length === 0) return;
+
+  try {
+    if (window.__EMBEDDED_STATE__) throw new Error("standalone");
+    const res = await fetch("/api/import-files", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ files: payloadFiles })
+    });
+    if (!res.ok) throw new Error("offline");
+    const data = await res.json();
+    if (data.ok) {
+      appState = data.state;
+      appHistory = data.history || [];
+      try {
+        localStorage.setItem("asset_sim_standalone_state", JSON.stringify(appState));
+      } catch (e) {}
+      syncFormInputsFromState();
+      renderAll();
+      const fileNamesStr = payloadFiles.map((f) => f.name).join(", ");
+      const logEl = document.getElementById("importResultLog");
+      logEl.classList.remove("hidden");
+      logEl.innerHTML = `<strong>✅ ファイル取り込み完了（${payloadFiles.length}件: ${fileNamesStr}）:</strong><br/>` + (data.changes || []).map((c) => `・${c}`).join("<br/>");
+      showToast(`ファイル（${payloadFiles.length}件: ${fileNamesStr}）を取り込み、総資産とシミュレーションを更新しました！`);
+      return;
+    }
+  } catch (err) {
+    const changes = parseImportedFilesClientSide(payloadFiles, appState);
+    await persistStateToServer(true);
+    syncFormInputsFromState();
+    renderAll();
+    const fileNamesStr = payloadFiles.map((f) => f.name).join(", ");
+    const logEl = document.getElementById("importResultLog");
+    logEl.classList.remove("hidden");
+    logEl.innerHTML = `<strong>✅ 端末内モードでファイル取り込み完了（${payloadFiles.length}件: ${fileNamesStr}）:</strong><br/>` + changes.map((c) => `・${c}`).join("<br/>");
+    showToast(`ファイル（${payloadFiles.length}件: ${fileNamesStr}）を取り込みました！`);
+  }
+}
+
+function syncFormInputsFromState() {
+  if (!appState) return;
+  document.getElementById("inputJgbRate10y").value = appState.jgb_plan?.assumed_rate_10y ?? 0.75;
+  document.getElementById("inputJgbRate5y").value = appState.jgb_plan?.assumed_rate_5y ?? 0.65;
+  document.getElementById("inputJgbMonthly").value = appState.jgb_plan?.monthly_purchase ?? 500000;
+
+  document.getElementById("schedOrkanRemaining").value = appState.scheduled_investments_2026?.orkan_remaining_from_cash ?? 500000;
+  document.getElementById("schedGoldRemaining").value = appState.scheduled_investments_2026?.gold_remaining_from_cash ?? 20000;
+  document.getElementById("schedStockRemaining").value = appState.scheduled_investments_2026?.extra_stock_budget_from_cash ?? 0;
+
+  document.getElementById("profCurrentAge").value = appState.profile.current_age;
+  document.getElementById("profJobMonthly").value = appState.profile.job_monthly_takehome;
+  document.getElementById("profPensionMonthly").value = appState.profile.pension_monthly;
+  document.getElementById("profCashJpy").value = appState.cash_jpy;
+  document.getElementById("profLivingUntil69").value = appState.profile.living_expense_monthly_until_69;
+  document.getElementById("profLivingFrom70Annual").value = appState.profile.living_expense_annual_from_70_real;
+}
+
+async function persistStateToServer(recordSnapshot = true) {
+  if (!appState) return;
+  const m = computePortfolioMetrics(appState);
+  if (recordSnapshot) {
+    upsertTodayHistoryLocal(m);
+  }
+  try {
+    localStorage.setItem("asset_sim_standalone_state", JSON.stringify(appState));
+  } catch (e) {}
+  if (window.__EMBEDDED_STATE__) {
+    renderAll();
+    return;
+  }
+  const body = { state: appState };
+  if (recordSnapshot) {
+    body.snapshot = {
+      total_net_jpy: m.netTotal,
+      breakdown: {
+        cash: m.cashVal,
+        jgb: m.jgbVal,
+        stocks: m.stocksVal,
+        orkan: m.orkanVal,
+        other_funds: m.highDivFundsVal + m.goldFundVal,
+        btc: m.btcVal,
+        unsettled: m.unsettledTotal
+      }
+    };
+  }
+  try {
+    const res = await fetch("/api/state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.ok) {
+      appState = data.state;
+      appHistory = mergeHistories(appHistory, data.history || []);
+      try {
+        localStorage.setItem("asset_sim_standalone_state", JSON.stringify(appState));
+        localStorage.setItem("asset_sim_standalone_history", JSON.stringify(appHistory));
+      } catch (e) {}
+    }
+  } catch (e) {
+    // Offline PWA fallback: already saved to localStorage above
+  }
+  renderAll();
+}
+
+function bindEvents() {
+  // History chart range buttons
+  document.querySelectorAll(".history-range-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      historyChartRange = btn.dataset.range || "all";
+      document.querySelectorAll(".history-range-btn").forEach((b) => {
+        b.classList.remove("active", "btn-primary");
+        b.classList.add("btn-outline");
+        b.style.color = "#334155";
+        b.style.borderColor = "#cbd5e1";
+      });
+      btn.classList.add("active", "btn-primary");
+      btn.classList.remove("btn-outline");
+      btn.style.color = "";
+      btn.style.borderColor = "";
+      renderAssetHistoryChart();
+    });
+  });
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+      renderAll();
+    });
+  });
+
+  // Fetch live prices
+  document.getElementById("btnFetchPrices").addEventListener("click", async () => {
+    const btn = document.getElementById("btnFetchPrices");
+    const origText = btn.textContent;
+    btn.textContent = "⏳ 最新株価・基準価額を取得中...";
+    btn.disabled = true;
+    try {
+      let s = null;
+      const isGasWebApp = (typeof google !== "undefined" && google.script && google.script.run);
+      // 1. Try server API first (works seamlessly on PC and home Wi-Fi)
+      if (!isGasWebApp) try {
+        const res = await fetch("/api/fetch-prices", { method: "POST" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && data.state) {
+            appState = data.state;
+            appHistory = mergeHistories(appHistory, data.history || []);
+            await persistStateToServer(true);
+            s = data.summary;
+            showToast(`最新価格取得完了: 個別株 ${s.updated_stocks}銘柄 / 投信 ${s.updated_funds}本 / BTC ${s.btc_updated ? "成功" : "維持"}（本日の最終総資産を記録）`);
+          }
+        }
+      } catch (serverErr) {
+        // Fall back to client side fetch if direct relative POST failed
+      }
+
+      // 2. Fall back to client-side multi-endpoint or standalone fetch if server did not respond
+      if (!s) {
+        s = await fetchPricesClientSide(btn);
+        showToast(`[${s.mode}] 最新価格取得完了: 個別株 ${s.updated_stocks}銘柄 / 投信 ${s.updated_funds}本 / BTC ${s.btc_updated ? "成功" : "維持"}`);
+      }
+    } catch (e) {
+      showToast("価格取得中にエラーが発生しました（基準値を維持しています）");
+    } finally {
+      btn.textContent = origText;
+      btn.disabled = false;
+    }
+  });
+
+  // Fetch forecast dividends button
+  document.getElementById("btnFetchDividends")?.addEventListener("click", async () => {
+    const btn = document.getElementById("btnFetchDividends");
+    const origText = btn.textContent;
+    btn.textContent = "⏳ 各社の最新配当予想を取得中...";
+    btn.disabled = true;
+    try {
+      const res = await fetch("/api/fetch-prices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ update_forecast_dps: true })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok && data.state) {
+          appState = data.state;
+          appHistory = data.history || [];
+          try {
+            localStorage.setItem("asset_sim_standalone_state", JSON.stringify(appState));
+            localStorage.setItem("asset_sim_standalone_history", JSON.stringify(appHistory));
+          } catch (e) {}
+          renderAll();
+          showToast(`各社の会社予想配当金を最新化しました（手動設定値は維持されています）`);
+        }
+      } else {
+        throw new Error("HTTP " + res.status);
+      }
+    } catch (e) {
+      showToast("配当予想の取得中にエラーが発生しました（現在の数値を維持しています）");
+    } finally {
+      btn.textContent = origText;
+      btn.disabled = false;
+    }
+  });
+
+  // Open import tab
+  document.getElementById("btnOpenImportModal").addEventListener("click", () => {
+    document.querySelector('[data-tab="tab-files"]').click();
+    document.getElementById("fileInputPicker").click();
+  });
+
+  // Save snapshot
+  document.getElementById("btnSaveSnapshot").addEventListener("click", async () => {
+    await persistStateToServer(true);
+    showToast("現在の資産データと前日比較用スナップショットを保存しました！");
+  });
+
+  // Bond slider & inputs
+  document.getElementById("jgbRatioSlider").addEventListener("input", (e) => {
+    appState.jgb_plan.ratio_10y_percent = Number(e.target.value);
+    renderAll();
+  });
+  document.getElementById("inputJgbRate10y").addEventListener("change", (e) => {
+    appState.jgb_plan.assumed_rate_10y = Number(e.target.value);
+    renderAll();
+  });
+  document.getElementById("inputJgbRate5y").addEventListener("change", (e) => {
+    appState.jgb_plan.assumed_rate_5y = Number(e.target.value);
+    renderAll();
+  });
+  document.getElementById("inputJgbMonthly").addEventListener("change", (e) => {
+    appState.jgb_plan.monthly_purchase = Number(e.target.value);
+    renderAll();
+  });
+
+  // Profile & schedule inputs
+  const bindProfileInput = (id, updater) => {
+    document.getElementById(id).addEventListener("change", (e) => {
+      updater(Number(e.target.value));
+      persistStateToServer(false);
+    });
+  };
+  bindProfileInput("schedOrkanRemaining", (v) => (appState.scheduled_investments_2026.orkan_remaining_from_cash = v));
+  bindProfileInput("schedGoldRemaining", (v) => (appState.scheduled_investments_2026.gold_remaining_from_cash = v));
+  bindProfileInput("schedStockRemaining", (v) => (appState.scheduled_investments_2026.extra_stock_budget_from_cash = v));
+  bindProfileInput("profCurrentAge", (v) => (appState.profile.current_age = v));
+  bindProfileInput("profJobMonthly", (v) => (appState.profile.job_monthly_takehome = v));
+  bindProfileInput("profPensionMonthly", (v) => (appState.profile.pension_monthly = v));
+  bindProfileInput("profCashJpy", (v) => (appState.cash_jpy = v));
+  bindProfileInput("profLivingUntil69", (v) => (appState.profile.living_expense_monthly_until_69 = v));
+  bindProfileInput("profLivingFrom70Annual", (v) => (appState.profile.living_expense_annual_from_70_real = v));
+
+  // Search filter
+  document.getElementById("stockSearchInput").addEventListener("input", () => renderAll());
+
+  // Delegated inline table edits
+  document.body.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.stockField) {
+      const ticker = t.dataset.ticker;
+      const field = t.dataset.stockField;
+      const h = appState.holdings.find((x) => x.ticker === ticker);
+      if (h) {
+        h[field] = Number(t.value);
+        if (field === "dps") {
+          h.dps_locked = true;
+        }
+        persistStateToServer(false);
+      }
+    } else if (t.dataset.orkanId) {
+      const acc = appState.orkan_accounts.find((x) => x.id === t.dataset.orkanId);
+      if (acc) {
+        acc.units = Number(t.value);
+        persistStateToServer(false);
+      }
+    } else if (t.dataset.fundNav) {
+      const fk = t.dataset.fundNav;
+      if (appState.fund_prices[fk]) {
+        appState.fund_prices[fk].nav = Number(t.value);
+        persistStateToServer(false);
+      }
+    } else if (t.dataset.fundYield) {
+      const fk = t.dataset.fundYield;
+      if (appState.fund_prices[fk]) {
+        appState.fund_prices[fk].dist_yield = Number(t.value);
+        persistStateToServer(false);
+      }
+    } else if (t.dataset.otherfundUnits) {
+      const f = appState.other_funds.find((x) => x.id === t.dataset.otherfundUnits);
+      if (f) {
+        f.units = Number(t.value);
+        persistStateToServer(false);
+      }
+    } else if (t.dataset.deductionKey) {
+      appState.unsettled_deductions[t.dataset.deductionKey] = Number(t.value);
+      persistStateToServer(false);
+    } else if (t.dataset.jgbId) {
+      const lot = appState.jgb_lots.find((x) => x.id === t.dataset.jgbId);
+      if (lot) {
+        lot[t.dataset.jgbField] = Number(t.value);
+        persistStateToServer(false);
+      }
+    } else if (t.id === "inputBtcUnits") {
+      appState.crypto.btc_units = Number(t.value);
+      persistStateToServer(false);
+    } else if (t.id === "inputBtcPrice") {
+      appState.crypto.btc_price_jpy = Number(t.value);
+      persistStateToServer(false);
+    } else if (t.dataset.scenKey) {
+      const sk = t.dataset.scenKey;
+      const sf = t.dataset.scenField;
+      scenarioConfigs[sk][sf] = Number(t.value);
+      renderAll();
+    }
+  });
+
+  document.getElementById("chkInflationAdjust70").addEventListener("change", () => renderAll());
+  document.getElementById("selectDetailScenario").addEventListener("change", () => renderAll());
+
+  // File Drag & Drop and Picker
+  const dropZone = document.getElementById("dropZone");
+  const filePicker = document.getElementById("fileInputPicker");
+  document.getElementById("btnTriggerFilePicker").addEventListener("click", (e) => {
+    e.stopPropagation();
+    filePicker.click();
+  });
+  dropZone.addEventListener("click", () => filePicker.click());
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+  });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    if (e.dataTransfer.files?.length) {
+      handleFilesImport(Array.from(e.dataTransfer.files));
+    }
+  });
+  filePicker.addEventListener("change", (e) => {
+    if (e.target.files?.length) {
+      const selectedFiles = Array.from(e.target.files);
+      e.target.value = "";
+      handleFilesImport(selectedFiles);
+    }
+  });
+
+  // Apply pasted texts
+  document.getElementById("btnApplyPastedTexts").addEventListener("click", async () => {
+    const files = [
+      { name: "holdings.json", content: document.getElementById("pasteHoldingsJson").value },
+      { name: "orkan_holdings.txt", content: document.getElementById("pasteOrkanText").value },
+      { name: "nisa_breakdown.txt", content: document.getElementById("pasteNisaText").value },
+      { name: "profile_and_assets.txt", content: document.getElementById("pasteProfileText").value }
+    ];
+    try {
+      if (window.__EMBEDDED_STATE__) throw new Error("standalone");
+      const res = await fetch("/api/import-files", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ files })
+      });
+      if (!res.ok) throw new Error("offline");
+      const data = await res.json();
+      if (data.ok) {
+        appState = data.state;
+        try {
+          localStorage.setItem("asset_sim_standalone_state", JSON.stringify(appState));
+        } catch (e) {}
+        syncFormInputsFromState();
+        renderAll();
+        showToast("貼り付けられたテキスト・JSONを一括反映しました！");
+        return;
+      }
+    } catch (e) {
+      parseImportedFilesClientSide(files, appState);
+      await persistStateToServer(true);
+      syncFormInputsFromState();
+      renderAll();
+      showToast("貼り付けられたテキスト・JSONを一括反映しました！");
+    }
+  });
+
+  document.getElementById("btnLoadSampleFiles").addEventListener("click", async () => {
+    await fetch("/api/reset-default", { method: "POST" });
+    await initApp();
+    showToast("2026年11月17日時点の初期ファイルデータを再読み込みしました。");
+  });
+
+  document.getElementById("btnExportJsonFile").addEventListener("click", () => {
+    const exp = {
+      format: "holding-assets-live",
+      version: 1,
+      exported_at: new Date().toISOString(),
+      holdings: appState.holdings.map((h) => ({
+        ticker: h.ticker,
+        name: h.name,
+        shares: String(h.shares),
+        average_cost: String(h.average_cost),
+        account_type: h.account_type,
+        price_currency: "JPY",
+        fx_to_jpy: "1",
+        include_in_total: h.include_in_total
+      })),
+      other_assets: []
+    };
+    const blob = new Blob([JSON.stringify(exp, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `holdings_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  });
+
+  document.getElementById("btnExportFullState").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `asset_simulator_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  });
+
+  // Mobile access modal handlers
+  const mobileModal = document.getElementById("mobileAccessModal");
+  const openMobBtn = document.getElementById("btnOpenMobileModal");
+  const closeMobBtn = document.getElementById("btnCloseMobileModal");
+  const gasInput = document.getElementById("inputGasProxyUrl");
+  const gasSaveBtn = document.getElementById("btnSaveGasProxyUrl");
+  const gasStatus = document.getElementById("gasProxyStatus");
+  const syncGasUi = () => {
+    if (!gasInput || !gasStatus) return;
+    const cur = getGasProxyUrl();
+    gasInput.value = cur;
+    gasStatus.textContent = cur
+      ? "✅ 設定済み（PC電源オフ時・iPhone単独時に自動で使用されます）"
+      : "※ 未設定（設定するとiPhone単独での株価更新が高速・確実になります）";
+  };
+  if (openMobBtn && mobileModal) {
+    openMobBtn.addEventListener("click", () => {
+      syncGasUi();
+      mobileModal.classList.remove("hidden");
+    });
+  }
+  if (gasSaveBtn && gasInput) {
+    gasSaveBtn.addEventListener("click", async () => {
+      const val = (gasInput.value || "").trim();
+      if (val && !val.startsWith("https:" + "/" + "/script.google.com/")) {
+        showToast("Google Apps Script のURL（script.google.com）を入力してください");
+        return;
+      }
+      if (appState) appState.gas_proxy_url = val;
+      try {
+        if (val) localStorage.setItem("asset_sim_gas_proxy_url", val);
+        else localStorage.removeItem("asset_sim_gas_proxy_url");
+      } catch (e) {}
+      await persistStateToServer(false);
+      syncGasUi();
+      showToast(val ? "GAS専用中継URLを保存しました！次回からiPhone単独でも高速更新できます。" : "GAS専用中継URLをクリアしました。");
+    });
+  }
+  if (closeMobBtn && mobileModal) {
+    closeMobBtn.addEventListener("click", () => mobileModal.classList.add("hidden"));
+    mobileModal.addEventListener("click", (e) => {
+      if (e.target === mobileModal) mobileModal.classList.add("hidden");
+    });
+  }
+  const copyHttpsBtn = document.getElementById("btnCopyHttpsUrl");
+  if (copyHttpsBtn) {
+    copyHttpsBtn.addEventListener("click", () => {
+      const urlText = document.getElementById("publicHttpsUrlText").textContent;
+      navigator.clipboard?.writeText(urlText);
+      showToast(`iPhone用HTTPSリンク (${urlText}) をコピーしました！`);
+    });
+  }
+  const copyBtn = document.getElementById("btnCopyLanUrl");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      const urlText = document.getElementById("lanUrlText").textContent;
+      navigator.clipboard?.writeText(urlText);
+      showToast(`iPhone用URL (${urlText}) をコピーしました！`);
+    });
+  }
+  const dlStandaloneBtn = document.getElementById("btnDownloadStandaloneHtml");
+  if (dlStandaloneBtn) {
+    dlStandaloneBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch("/api/save-standalone-to-pc", { method: "POST" });
+        const data = await res.json();
+        if (data.ok) {
+          const notice = document.getElementById("standaloneSavedNotice");
+          if (notice) {
+            notice.classList.remove("hidden");
+            notice.innerHTML = `<strong>✅ 保存完了！以下の場所に <code>iphone_standalone.html</code> を出力しました：</strong><br/>` +
+              (data.saved_paths || []).map((p) => `・<code>${p}</code>`).join("<br/>");
+          }
+          showToast("PCの「ダウンロード」と「デスクトップ」に iphone_standalone.html を保存しました！");
+        }
+      } catch (err) {
+        showToast("単体HTML保存エラー: " + err.message);
+      }
+    });
+  }
+}
+
+async function initApp() {
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.__EMBEDDED_STATE__) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+  let localHist = [];
+  try {
+    const rawH = localStorage.getItem("asset_sim_standalone_history");
+    if (rawH) localHist = JSON.parse(rawH);
+  } catch (e) {}
+
+  if (window.__EMBEDDED_STATE__) {
+    const savedLocal = localStorage.getItem("asset_sim_standalone_state");
+    appState = savedLocal ? JSON.parse(savedLocal) : window.__EMBEDDED_STATE__;
+    appHistory = mergeHistories(window.__EMBEDDED_HISTORY__ || [], localHist);
+    if (appHistory.length === 0) {
+      upsertTodayHistoryLocal(computePortfolioMetrics(appState));
+    }
+    syncFormInputsFromState();
+    renderAll();
+    return;
+  }
+  try {
+    const res = await fetch("/api/state");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    appState = data.state;
+    appHistory = mergeHistories(localHist, data.history || []);
+    if (appHistory.length === 0) {
+      await persistStateToServer(true);
+    } else {
+      try {
+        localStorage.setItem("asset_sim_standalone_state", JSON.stringify(appState));
+        localStorage.setItem("asset_sim_standalone_history", JSON.stringify(appHistory));
+      } catch (e) {}
+    }
+    if (data.lan_url && document.getElementById("lanUrlText")) {
+      document.getElementById("lanUrlText").textContent = data.lan_url;
+    }
+    const httpsUrl = data.public_https_url;
+    if (httpsUrl && document.getElementById("publicHttpsUrlText")) {
+      document.getElementById("publicHttpsUrlText").textContent = httpsUrl;
+      const qrBox = document.getElementById("qrCodeBox");
+      if (qrBox) {
+        const qrSrc = "https:" + "/" + "/api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(httpsUrl);
+        qrBox.innerHTML = '<img src="' + qrSrc + '" alt="QR Code" style="border:6px solid #fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.12);" /><div class="help-note">▲ iPhoneのカメラで読み取るとSafariで直接開きます</div>';
+      }
+    } else if (document.getElementById("publicHttpsUrlText")) {
+      document.getElementById("publicHttpsUrlText").textContent = "🔒 外部公開オフ（自宅Wi-Fi限定・安全モード）";
+      const qrBox = document.getElementById("qrCodeBox");
+      if (qrBox && data.lan_url) {
+        const lanQrSrc = "https:" + "/" + "/api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(data.lan_url);
+        qrBox.innerHTML = '<img src="' + lanQrSrc + '" alt="LAN QR Code" style="border:6px solid #fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.12);" /><div class="help-note">▲ 自宅Wi-Fi接続中のiPhoneカメラで読み取ると安全に直接開きます</div>';
+      }
+    }
+    syncFormInputsFromState();
+    await populateSampleFilesText();
+    renderAll();
+  } catch (err) {
+    // Offline PWA fallback when PC is turned off
+    const savedLocal = localStorage.getItem("asset_sim_standalone_state");
+    const savedHist = localStorage.getItem("asset_sim_standalone_history");
+    if (savedLocal) {
+      appState = JSON.parse(savedLocal);
+      appHistory = savedHist ? JSON.parse(savedHist) : [];
+      syncFormInputsFromState();
+      renderAll();
+      showToast("📱 iPhoneオフラインキャッシュから起動しました（株価取得・ファイル取込が可能です）");
+    }
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  bindEvents();
+  initApp();
+});
+
+</script>
+</body>
+</html>
